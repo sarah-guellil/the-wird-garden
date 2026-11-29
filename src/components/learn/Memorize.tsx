@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Ayah } from "@/lib/quran";
 import { ayahWords, buildSession, splitAyah } from "@/lib/session";
@@ -10,7 +10,7 @@ import { AyahMarker } from "./AyahMarker";
 // Pantalla de memorizar, aleya por aleya. La interfaz es fija: cabecera arriba,
 // el recuadro con la aleya en el centro y el "mando" abajo. Lo único que cambia
 // es lo que hay dentro del recuadro.
-// Pendiente: audio (fase 2), guardar progreso y celebración (4).
+// Pendiente: guardar progreso y celebración (fase 4).
 
 type Props = {
   t: Dictionary["learn"];
@@ -19,6 +19,7 @@ type Props = {
   part: { label: string; n: number; total: number } | null; // "Tercio 1 de 3"
   ayahs: Ayah[];
   translator: string | null;
+  reciter: string | null;
 };
 
 type View = "arabic" | "latin" | "translation";
@@ -57,7 +58,18 @@ const EyeIcon = () => (
   </svg>
 );
 
-export function Memorize({ t, info, title, part, ayahs, translator }: Props) {
+// Velocidades del audio: se pasa de una a otra tocando el botón
+const SPEEDS = [0.75, 1, 1.25];
+
+export function Memorize({
+  t,
+  info,
+  title,
+  part,
+  ayahs,
+  translator,
+  reciter,
+}: Props) {
   // La sesión: la lista de unidades (aleyas, trozos, aleya entera, enlazar)
   const [units] = useState(() => buildSession(ayahs));
   const [unitIndex, setUnitIndex] = useState(0);
@@ -67,11 +79,21 @@ export function Memorize({ t, info, title, part, ayahs, translator }: Props) {
   const [finished, setFinished] = useState(false);
   const [view, setView] = useState<View>("arabic");
 
+  // Audio: el reproductor del navegador (<audio>) y sus opciones
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [loop, setLoop] = useState(true);
+  const [speed, setSpeed] = useState(1);
+  // "Sigue sonando cuando cambie la aleya o el paso": lo marca el final de cada reproducción
+  const keepPlaying = useRef(false);
+
   const unit = units[unitIndex];
   const step = unit.steps[stepIndex];
   const translating = view === "translation";
   const hide = step.kind === "memory" && !peek && !finished && !translating;
   const current = unit.type === "link" ? ayahs.length - 1 : unit.ayahIndex;
+  // Audio de la aleya actual (al enlazar no hay audio: se recita todo de memoria)
+  const src = unit.type === "link" || finished ? null : ayahs[current].audio;
 
   // Cada toque es una repetición. Al completar un paso pasa al siguiente,
   // al completar la unidad pasa a la siguiente, y al acabar todas se termina.
@@ -95,6 +117,48 @@ export function Memorize({ t, info, title, part, ayahs, translator }: Props) {
     setPeek(false);
     setFinished(false);
   }
+
+  // Escuchar / parar
+  function toggleAudio() {
+    const audio = audioRef.current;
+    if (!audio || !src) return;
+    if (playing) audio.pause();
+    else audio.play().catch(() => setPlaying(false));
+  }
+
+  // Cambiar la velocidad (0,75× → 1× → 1,25× → 0,75×…)
+  function nextSpeed() {
+    const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+    setSpeed(next);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = next;
+      audioRef.current.defaultPlaybackRate = next;
+    }
+  }
+
+  // Cuando el recitador termina la aleya. Con el bucle encendido:
+  // - en los pasos "Leer" cuenta una repetición sola y sigue sonando
+  // - en los pasos de memoria (si la has puesto tú) solo vuelve a empezar
+  function onEnded() {
+    setPlaying(false);
+    if (!loop) return;
+    if (step.kind === "read" && !translating) {
+      keepPlaying.current = true;
+      tap();
+    } else {
+      audioRef.current?.play().catch(() => setPlaying(false));
+    }
+  }
+
+  // Después de contar sola una repetición: si seguimos en un paso "Leer", vuelve a sonar
+  // (la misma aleya o la siguiente). Si ya toca de memoria, se calla para no chivarte.
+  useEffect(() => {
+    if (!keepPlaying.current) return;
+    keepPlaying.current = false;
+    if (step.kind === "read" && src) {
+      audioRef.current?.play().catch(() => setPlaying(false));
+    }
+  }, [reps, stepIndex, unitIndex, step.kind, src]);
 
   // Lo que dice Aya, según la unidad y el paso
   const bubble = finished
@@ -183,7 +247,13 @@ export function Memorize({ t, info, title, part, ayahs, translator }: Props) {
       ));
     } else {
       body = (
-        <span className={finished ? "" : STABILO}>
+        <span
+          className={
+            finished
+              ? ""
+              : `${STABILO} ${playing ? "shadow-[0_0_0_3px_#fff,0_0_0_5px_#d98ba0]" : ""}`
+          }
+        >
           <span className={blur}>{textOf(ayah)}</span>
         </span>
       );
@@ -221,7 +291,7 @@ export function Memorize({ t, info, title, part, ayahs, translator }: Props) {
   // ---------- Pantalla ----------
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-4 pb-4 sm:px-6 lg:min-h-0">
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-4 pb-4 sm:px-6 lg:min-h-0 lg:overflow-y-auto">
       {/* Cabecera: dónde estás y, a la derecha, Aya con su mensaje */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
@@ -247,7 +317,7 @@ export function Memorize({ t, info, title, part, ayahs, translator }: Props) {
       </p>
 
       {/* El recuadro: siempre del mismo tamaño, ocupa todo lo que queda */}
-      <div className="relative flex min-h-[45svh] flex-1 flex-col rounded-3xl border-[1.5px] border-[#ECDCC4] bg-[#FFFDF8] shadow-[inset_0_0_0_7px_#FBF5EA] lg:min-h-0">
+      <div className="relative flex min-h-[45svh] flex-1 flex-col rounded-3xl border-[1.5px] border-[#ECDCC4] bg-[#FFFDF8] shadow-[inset_0_0_0_7px_#FBF5EA] lg:min-h-[260px]">
         {/* Circulitos con las aleyas de hoy: hechas en verde, la actual en rosa */}
         <div
           dir="rtl"
@@ -310,6 +380,7 @@ export function Memorize({ t, info, title, part, ayahs, translator }: Props) {
           <p className="text-[11px] text-ink-soft">
             {t.credits}
             {translator && ` · ${fill(t.translationBy, { name: translator })}`}
+            {reciter && ` · ${fill(t.recitationBy, { name: reciter })}`}
           </p>
         </div>
       </div>
@@ -351,32 +422,114 @@ export function Memorize({ t, info, title, part, ayahs, translator }: Props) {
           })}
         </div>
 
-        {/* Centro: el botón grande. En la vista Traducción, una nota en el mismo sitio. */}
-        <div className="order-1 flex justify-center sm:order-none">
+        {/* Centro: escuchar, el botón grande y las opciones del audio.
+            En la vista Traducción, una nota en el mismo sitio. */}
+        <div className="order-1 flex items-center justify-center gap-3 sm:order-none">
+          {/* El reproductor del navegador, invisible: lo manejamos con los botones */}
+          <audio
+            ref={audioRef}
+            src={src ?? undefined}
+            preload="none"
+            onPlay={(e) => {
+              e.currentTarget.playbackRate = speed;
+              setPlaying(true);
+            }}
+            onPause={() => setPlaying(false)}
+            onEmptied={() => setPlaying(false)}
+            onEnded={onEnded}
+          />
           {translating ? (
             <p className="flex h-24 w-56 items-center rounded-2xl bg-surface px-4 text-center text-xs text-ink-soft shadow-sm">
               {t.translationNote}
             </p>
           ) : (
-            <button
-              type="button"
-              onClick={tap}
-              disabled={finished}
-              className="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-rose-deep text-surface shadow-[0_10px_22px_rgba(173,92,118,.3)] transition-transform active:scale-95 disabled:bg-sage"
-            >
-              {finished ? (
-                <span className="font-display text-4xl">✓</span>
-              ) : (
-                <>
-                  <span className="font-display text-3xl leading-none">
-                    {reps} / {step.count}
+            <>
+              <div className="flex w-16 flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={toggleAudio}
+                  disabled={!src}
+                  aria-label={playing ? t.audio.pause : t.audio.play}
+                  className="flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] border-border bg-surface text-rose-deep disabled:opacity-40"
+                >
+                  {playing ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <rect x="6" y="5" width="4" height="14" rx="1" />
+                      <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 5.5v13l10-6.5Z" />
+                    </svg>
+                  )}
+                </button>
+                <span className="text-[11px] font-semibold text-ink-soft">
+                  {t.audio.listen}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={tap}
+                disabled={finished}
+                className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-full bg-rose-deep text-surface shadow-[0_10px_22px_rgba(173,92,118,.3)] transition-transform active:scale-95 disabled:bg-sage"
+              >
+                {finished ? (
+                  <span className="font-display text-4xl">✓</span>
+                ) : (
+                  <>
+                    <span className="font-display text-3xl leading-none">
+                      {reps} / {step.count}
+                    </span>
+                    <span className="mt-1 text-[11px]">
+                      {step.kind === "read" ? t.read.tap : t.memory.tap}
+                    </span>
+                  </>
+                )}
+              </button>
+
+              <div className="flex flex-col items-center gap-1">
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setLoop(!loop)}
+                    aria-pressed={loop}
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      loop
+                        ? "bg-rose-soft text-rose-deep"
+                        : "border-[1.5px] border-border bg-surface text-ink-soft"
+                    }`}
+                  >
+                    ↻ {t.audio.loop}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextSpeed}
+                    aria-label={t.audio.speed}
+                    className="rounded-full border-[1.5px] border-border bg-surface px-2.5 py-1 text-xs font-semibold text-ink-soft"
+                  >
+                    {speed.toLocaleString(t.audio.numberLocale)}×
+                  </button>
+                </div>
+                {reciter && (
+                  <span className="max-w-32 truncate text-[11px] text-ink-soft">
+                    {reciter}
                   </span>
-                  <span className="mt-1 text-[11px]">
-                    {step.kind === "read" ? t.read.tap : t.memory.tap}
-                  </span>
-                </>
-              )}
-            </button>
+                )}
+              </div>
+            </>
           )}
         </div>
 

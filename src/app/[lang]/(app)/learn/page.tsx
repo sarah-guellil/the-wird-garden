@@ -3,7 +3,12 @@ import { Suspense } from "react";
 import { Memorize } from "@/components/learn/Memorize";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { ayahsInPortion, partsPerPage } from "@/lib/portion";
-import { getPageAyahs, getTranslation } from "@/lib/quran";
+import {
+  getPageAudio,
+  getPageAyahs,
+  getRecitation,
+  getTranslation,
+} from "@/lib/quran";
 import { SURAHS } from "@/lib/surahs";
 import type { Method } from "@/lib/plan";
 
@@ -76,7 +81,7 @@ async function LearnContent({
 
   // Cabecera. Si hoy toca una sola sura: "Página 582 · aleyas 1–9" y "An-Naba".
   // Si toca más de una, cada sura con sus aleyas: "An-Nisa 176 · Al-Ma'idah 1–2".
-  const { ayahs, translation } = data;
+  const { ayahs, translation, reciter } = data;
   const groups = new Map<number, typeof ayahs>();
   ayahs.forEach((a) =>
     groups.set(a.surah, [...(groups.get(a.surah) ?? []), a]),
@@ -114,11 +119,12 @@ async function LearnContent({
       part={partInfo}
       ayahs={ayahs}
       translator={translation?.name ?? null}
+      reciter={reciter}
     />
   );
 }
 
-// Trae las aleyas de la página y se queda con las de la parte que toca
+// Trae las aleyas de la página, se queda con las de la parte que toca y les añade el audio
 async function loadPortion(
   locale: string,
   page: number,
@@ -128,8 +134,22 @@ async function loadPortion(
 ) {
   const translation = await getTranslation(locale);
   const all = await getPageAyahs(page, translation?.id ?? null);
-  const ayahs = ayahsInPortion(all, method, part, perDay);
+  let ayahs = ayahsInPortion(all, method, part, perDay);
   if (ayahs.length === 0)
     throw new Error("Esta parte de la página no tiene aleyas");
-  return { ayahs, translation };
+
+  // El audio es un extra: si falla, se puede memorizar igual (sin el botón de escuchar)
+  let reciter: string | null = null;
+  try {
+    const recitation = await getRecitation();
+    if (recitation) {
+      const audio = await getPageAudio(page, recitation.id);
+      // Copias nuevas de cada aleya con su audio (no tocamos lo que viene de la caché)
+      ayahs = ayahs.map((a) => ({ ...a, audio: audio[a.key] ?? null }));
+      reciter = recitation.name;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+  return { ayahs, translation, reciter };
 }

@@ -93,6 +93,7 @@ export type Ayah = {
   words: { line: number; text: string }[]; // solo las palabras que están en esta página
   translation: string;
   transliteration: string;
+  audio: string | null; // dirección del audio de la aleya (se rellena aparte, con getPageAudio)
 };
 
 // Quita las notas al pie (<sup>…</sup>) y cualquier etiqueta HTML de las traducciones
@@ -121,5 +122,58 @@ export async function getPageAyahs(page: number, translationId: number | null): 
       .map((w) => ({ line: w.line_number, text: w.text_uthmani })),
     translation: cleanText(verse.translations?.find((t) => t.resource_id === translationId)?.text),
     transliteration: cleanText(verse.translations?.find((t) => t.resource_id === TRANSLITERATION_ID)?.text),
+        audio: null,
   }));
+}
+
+// ---------- Audio ----------
+
+type RecitationResource = {
+  id: number;
+  reciter_name: string;
+  style: string | null;
+};
+
+// Recitador por defecto: Al-Husary en estilo "enseñanza" (muallim), despacio y muy claro.
+// Si no está, Mishari Alafasy. Lo buscamos por nombre, como la traducción.
+export async function getRecitation() {
+  "use cache";
+  cacheLife("days");
+  const { recitations } = await qf<{ recitations: RecitationResource[] }>(
+    "/resources/recitations",
+  );
+  const found =
+    recitations.find(
+      (r) => /husary/i.test(r.reciter_name) && /muallim/i.test(r.style ?? ""),
+    ) ?? recitations.find((r) => /afasy/i.test(r.reciter_name));
+  return found ? { id: found.id, name: found.reciter_name } : null;
+}
+
+// Algunas direcciones de audio vienen cortas ("Alafasy/mp3/001001.mp3"): les ponemos delante el servidor
+const AUDIO_URL = process.env.QF_AUDIO_URL ?? "https://verses.quran.com/";
+
+// Las direcciones de audio llegan de tres formas y las dejamos todas completas:
+// "https://…" (ya completa), "//mirrors…" (le falta "https:") o "Alafasy/mp3/…" (le falta el servidor)
+const audioUrl = (url: string) =>
+  url.startsWith("http")
+    ? url
+    : url.startsWith("//")
+      ? `https:${url}`
+      : `${AUDIO_URL}${url}`;
+
+// El audio de cada aleya de una página: { "78:1": "https://…/078001.mp3", … }
+export async function getPageAudio(page: number, recitationId: number) {
+  "use cache";
+  cacheLife("days");
+  const audio: Record<string, string> = {};
+  // La respuesta viene por páginas de resultados: pedimos hasta tenerlas todas
+  for (let n = 1; n <= 5; n++) {
+    const { audio_files, pagination } = await qf<{
+      audio_files: { verse_key: string; url: string }[];
+      pagination?: { next_page: number | null };
+    }>(`/recitations/${recitationId}/by_page/${page}?per_page=50&page=${n}`);
+    audio_files.forEach((f) => (audio[f.verse_key] = audioUrl(f.url)));
+    if (!pagination?.next_page) break;
+  }
+  return audio;
 }
