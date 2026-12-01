@@ -370,15 +370,6 @@
       "arabic": "Árabe",
       "latin": "Transliteración",
       "translation": "Traducción"
-    },
-    "recitationBy": "Recitación de {name}",
-    "audio": {
-      "listen": "Escuchar",
-      "play": "Escuchar la aleya",
-      "pause": "Parar",
-      "loop": "Bucle",
-      "speed": "Cambiar la velocidad",
-      "numberLocale": "es"
     }
   }
 }

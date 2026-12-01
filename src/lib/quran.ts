@@ -3,7 +3,7 @@
 //
 // Cómo funciona:
 // 1. Con QF_CLIENT_ID y QF_CLIENT_SECRET (de .env.local) se pide un "token", un pase que dura 1 hora.
-// 2. Con ese token se piden los datos (las aleyas de una página, traducciones…).
+// 2. Con ese token se piden los datos (las aleyas de una página, traducciones, audio…).
 // 3. Las respuestas se guardan en la caché de Next unos días ("use cache"). Las condiciones
 //    de Quran Foundation no permiten guardar su contenido más de una semana.
 import { cacheLife } from "next/cache";
@@ -18,6 +18,8 @@ const API_URL =
 // más concretos: texto del Corán, traducciones, datos (listas de traducciones…) y audio.
 // Si tu app tuviera otros, se pueden cambiar con QF_SCOPE en .env.local.
 const SCOPE = process.env.QF_SCOPE ?? "content.quran.read content.translations.read content.metadata.read content.audio.read";
+
+// Transliteración de la aleya completa (lo indica la documentación de la API)
 const TRANSLITERATION_ID = 57;
 
 // ---------- Token ----------
@@ -49,12 +51,18 @@ async function getToken() {
   return token.value;
 }
 
-// Petición a la API con las dos cabeceras que exige: el token y el Client ID
-async function qf<T>(path: string): Promise<T> {
+// Petición a la API con las dos cabeceras que exige: el token y el Client ID.
+// Si responde 401 (el pase ya no vale, por ejemplo porque ha caducado), pedimos uno nuevo
+// y lo intentamos una vez más.
+async function qf<T>(path: string, retry = true): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     headers: { "x-auth-token": await getToken(), "x-client-id": process.env.QF_CLIENT_ID ?? "" },
     cache: "no-store",
   });
+  if (response.status === 401 && retry) {
+    token = null;
+    return qf<T>(path, false);
+  }
   if (!response.ok) throw new Error(`Quran Foundation respondió ${response.status} en ${path}`);
   return response.json();
 }
@@ -122,7 +130,7 @@ export async function getPageAyahs(page: number, translationId: number | null): 
       .map((w) => ({ line: w.line_number, text: w.text_uthmani })),
     translation: cleanText(verse.translations?.find((t) => t.resource_id === translationId)?.text),
     transliteration: cleanText(verse.translations?.find((t) => t.resource_id === TRANSLITERATION_ID)?.text),
-        audio: null,
+    audio: null,
   }));
 }
 
@@ -139,13 +147,10 @@ type RecitationResource = {
 export async function getRecitation() {
   "use cache";
   cacheLife("days");
-  const { recitations } = await qf<{ recitations: RecitationResource[] }>(
-    "/resources/recitations",
-  );
+  const { recitations } = await qf<{ recitations: RecitationResource[] }>("/resources/recitations");
   const found =
-    recitations.find(
-      (r) => /husary/i.test(r.reciter_name) && /muallim/i.test(r.style ?? ""),
-    ) ?? recitations.find((r) => /afasy/i.test(r.reciter_name));
+    recitations.find((r) => /husary/i.test(r.reciter_name) && /muallim/i.test(r.style ?? "")) ??
+    recitations.find((r) => /afasy/i.test(r.reciter_name));
   return found ? { id: found.id, name: found.reciter_name } : null;
 }
 
@@ -155,11 +160,7 @@ const AUDIO_URL = process.env.QF_AUDIO_URL ?? "https://verses.quran.com/";
 // Las direcciones de audio llegan de tres formas y las dejamos todas completas:
 // "https://…" (ya completa), "//mirrors…" (le falta "https:") o "Alafasy/mp3/…" (le falta el servidor)
 const audioUrl = (url: string) =>
-  url.startsWith("http")
-    ? url
-    : url.startsWith("//")
-      ? `https:${url}`
-      : `${AUDIO_URL}${url}`;
+  url.startsWith("http") ? url : url.startsWith("//") ? `https:${url}` : `${AUDIO_URL}${url}`;
 
 // El audio de cada aleya de una página: { "78:1": "https://…/078001.mp3", … }
 export async function getPageAudio(page: number, recitationId: number) {
