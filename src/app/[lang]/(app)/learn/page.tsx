@@ -30,7 +30,7 @@ async function Loading() {
   );
 }
 
-const METHODS: Method[] = ["ayah", "third", "half", "page"];
+const METHODS: Method[] = ["ayah", "third", "page"];
 
 async function LearnContent({
   searchParams,
@@ -98,9 +98,9 @@ async function LearnContent({
       : fill(t.learn.info, { page, ayahs: range(ayahs) });
   const total = partsPerPage(method);
   const partInfo =
-    method === "third" || method === "half"
+    method === "third" 
       ? {
-          label: fill(t.learn.partOf[method], { n: part, total }),
+          label: fill(t.learn.partOf, { n: part, total }),
           n: part,
           total,
         }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
-import { estimateFinishDate, PLAN_STORAGE_KEY, type Plan } from "@/lib/plan";
+import { estimateFinishDate, PLAN_STORAGE_KEY, parsePlan, type Plan } from "@/lib/plan";
 import { goalProgress, nextPage, nextSurah, reviewSurahs } from "@/lib/today";
 import { AyaFull } from "@/components/characters/AyaFull";
 import { GardenScene } from "@/components/garden/GardenScene";
@@ -37,7 +37,7 @@ const readPlan = () => {
 
 export function Today({ t, units, varieties, locale }: Props) {
   const saved = useSyncExternalStore(subscribe, readPlan, () => null);
-  const plan = useMemo<Plan | null>(() => (saved ? JSON.parse(saved) : null), [saved]);
+  const plan = useMemo<Plan | null>(() => parsePlan(saved), [saved]);
 
   // Todavía en el servidor, o sin plan: invitamos a hacer el onboarding
   if (!plan) {

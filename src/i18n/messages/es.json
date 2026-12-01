@@ -22,7 +22,7 @@
     "items": [
       {
         "title": "Recita",
-        "text": "Elige cómo memorizas: por aleya, por tercio, por media página o por página. Escucha el audio y repite las veces que necesites."
+        "text": "Elige cómo memorizas: por aleya, por tercio o por página. Escucha el audio y repite las veces que necesites."
       },
       {
         "title": "Recuerda",
@@ -39,10 +39,22 @@
     "title": "Cada sura, una planta",
     "text": "Cuanto más larga es la sura, más grande es lo que florece. Nadie compite con nadie: el jardín es solo tuyo.",
     "items": [
-      { "unit": "Suras cortas", "becomes": "Margaritas y violetas" },
-      { "unit": "Suras medianas", "becomes": "Rosas y tulipanes" },
-      { "unit": "Suras largas", "becomes": "Hortensias y jazmines" },
-      { "unit": "Al-Baqarah", "becomes": "Un árbol en flor" }
+      {
+        "unit": "Suras cortas",
+        "becomes": "Margaritas y violetas"
+      },
+      {
+        "unit": "Suras medianas",
+        "becomes": "Rosas y tulipanes"
+      },
+      {
+        "unit": "Suras largas",
+        "becomes": "Hortensias y jazmines"
+      },
+      {
+        "unit": "Al-Baqarah",
+        "becomes": "Un árbol en flor"
+      }
     ]
   },
   "name": {
@@ -87,9 +99,9 @@
     "next": "Siguiente",
     "welcome": {
       "title": "Assalamu alaikum, soy Aya",
-      "text": "Voy a acompañarte en tu camino con el Corán, paso a paso. Cada aleya que memorices será una semilla en tu jardín, y yo te ayudaré a cuidarla. Antes de empezar, cuéntame: ¿cómo te llamas?",
-      "nameLabel": "Tu nombre",
-      "namePlaceholder": "Escribe tu nombre"
+      "text": "Te acompañaré en tu camino con el Corán. Te haré unas preguntas rápidas para preparar un plan a tu medida. Puedes cambiarlo cuando quieras.",
+      "nameLabel": "¿Cómo te llamas?",
+      "namePlaceholder": "Tu nombre"
     },
     "known": {
       "question": "Encantada, {name}. ¿Ya has memorizado alguna sura?",
@@ -106,7 +118,7 @@
       "typeLabel": "¿Te sabes los números? Escríbelos, por ejemplo: 1, 18, 78-114",
       "typeAdd": "Añadir",
       "selected": "{n} suras marcadas",
-      "none": "Marca al menos una sura para continuar."
+      "none": "Marca al menos una."
     },
     "review": {
       "question": "¿Quieres repasar las suras que ya sabes?",
@@ -140,7 +152,6 @@
       "options": {
         "ayah": "Por aleyas",
         "third": "Por tercios de página",
-        "half": "Por media página",
         "page": "Por página"
       },
       "hint": "Una página del mushaf tiene 15 líneas. Un tercio son 5 líneas."
@@ -150,13 +161,11 @@
       "units": {
         "ayah": "{n} aleyas",
         "third": "{n} tercio|{n} tercios",
-        "half": "{n} media página|{n} medias páginas",
         "page": "{n} página|{n} páginas"
       },
       "hints": {
         "ayah": "Cada aleya suele llevar entre 3 y 5 minutos, según su longitud.",
         "third": "Un tercio suele llevar entre 15 y 25 minutos.",
-        "half": "Media página suele llevar entre 25 y 40 minutos.",
         "page": "Una página suele llevar entre 45 y 90 minutos."
       },
       "review": "Cuenta también con un rato para el repaso."
@@ -187,7 +196,6 @@
       "methods": {
         "ayah": "Por aleyas",
         "third": "Por tercios",
-        "half": "Media página",
         "page": "Por página"
       },
       "packet": {
@@ -259,7 +267,7 @@
       "cta": "Empezar mi jardín"
     }
   },
-    "profile": {
+  "profile": {
     "title": "Tu perfil",
     "character": "Tu personaje",
     "withHijab": "Con hijab",
@@ -301,7 +309,7 @@
       "reminders": "Recordatorios"
     }
   },
-    "learn": {
+  "learn": {
     "back": "Hoy",
     "loading": "Preparando tu wird…",
     "info": "Página {page} · aleyas {ayahs}",
@@ -309,10 +317,7 @@
     "ayahOf": "aleya {n} de {total}",
     "pieceOf": "trozo {n} de {total}",
     "goTo": "Ir a la aleya {n}",
-    "partOf": {
-      "third": "Tercio {n} de {total}",
-      "half": "Mitad {n} de {total}"
-    },
+    "partOf": "Tercio {n} de {total}",
     "steps": {
       "read": "Leer",
       "memory": "Memoria",
@@ -356,6 +361,15 @@
       "arabic": "Árabe",
       "latin": "Transliteración",
       "translation": "Traducción"
+    },
+    "recitationBy": "Recitación de {name}",
+    "audio": {
+      "listen": "Escuchar",
+      "play": "Escuchar la aleya",
+      "pause": "Parar",
+      "loop": "Bucle",
+      "speed": "Cambiar la velocidad",
+      "numberLocale": "es"
     }
   }
 }

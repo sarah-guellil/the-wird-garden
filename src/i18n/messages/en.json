@@ -22,7 +22,7 @@
     "items": [
       {
         "title": "Recite",
-        "text": "Choose how you memorize: by ayah, by third, by half page or by page. Listen to the audio and repeat as many times as you need."
+        "text": "Choose how you memorize: by ayah, by third or by page. Listen to the audio and repeat as many times as you need."
       },
       {
         "title": "Remember",
@@ -39,10 +39,22 @@
     "title": "Every surah, a plant",
     "text": "The longer the surah, the bigger what blooms. No one competes with anyone: the garden is yours alone.",
     "items": [
-      { "unit": "Short surahs", "becomes": "Daisies and violets" },
-      { "unit": "Medium surahs", "becomes": "Roses and tulips" },
-      { "unit": "Long surahs", "becomes": "Hydrangeas and jasmine" },
-      { "unit": "Al-Baqarah", "becomes": "A tree in bloom" }
+      {
+        "unit": "Short surahs",
+        "becomes": "Daisies and violets"
+      },
+      {
+        "unit": "Medium surahs",
+        "becomes": "Roses and tulips"
+      },
+      {
+        "unit": "Long surahs",
+        "becomes": "Hydrangeas and jasmine"
+      },
+      {
+        "unit": "Al-Baqarah",
+        "becomes": "A tree in bloom"
+      }
     ]
   },
   "name": {
@@ -87,9 +99,9 @@
     "next": "Next",
     "welcome": {
       "title": "Assalamu alaikum, I'm Aya",
-      "text": "I'll walk with you on your journey with the Quran, step by step. Every ayah you memorize will be a seed in your garden, and I'll help you take care of it. Before we begin, tell me: what's your name?",
-      "nameLabel": "Your name",
-      "namePlaceholder": "Type your name"
+      "text": "I'll walk with you on your journey with the Quran. I'll ask you a few quick questions to prepare a plan made for you. You can change it anytime.",
+      "nameLabel": "What's your name?",
+      "namePlaceholder": "Your name"
     },
     "known": {
       "question": "Nice to meet you, {name}. Have you memorized any surahs yet?",
@@ -106,7 +118,7 @@
       "typeLabel": "Know the numbers? Type them, for example: 1, 18, 78-114",
       "typeAdd": "Add",
       "selected": "{n} surahs marked",
-      "none": "Mark at least one surah to continue."
+      "none": "Mark at least one."
     },
     "review": {
       "question": "Would you like to review the surahs you already know?",
@@ -140,7 +152,6 @@
       "options": {
         "ayah": "By ayahs",
         "third": "By thirds of a page",
-        "half": "By half page",
         "page": "By page"
       },
       "hint": "A page of the mushaf has 15 lines. A third is 5 lines."
@@ -150,13 +161,11 @@
       "units": {
         "ayah": "{n} ayahs",
         "third": "{n} third|{n} thirds",
-        "half": "{n} half page|{n} half pages",
         "page": "{n} page|{n} pages"
       },
       "hints": {
         "ayah": "Each ayah usually takes 3 to 5 minutes, depending on its length.",
         "third": "A third usually takes 15 to 25 minutes.",
-        "half": "Half a page usually takes 25 to 40 minutes.",
         "page": "A page usually takes 45 to 90 minutes."
       },
       "review": "Leave some time for review too."
@@ -187,7 +196,6 @@
       "methods": {
         "ayah": "By ayah",
         "third": "By thirds",
-        "half": "Half page",
         "page": "By page"
       },
       "packet": {
@@ -259,7 +267,7 @@
       "cta": "Start my garden"
     }
   },
-    "profile": {
+  "profile": {
     "title": "Your profile",
     "character": "Your character",
     "withHijab": "With hijab",
@@ -309,10 +317,7 @@
     "ayahOf": "ayah {n} of {total}",
     "pieceOf": "part {n} of {total}",
     "goTo": "Go to ayah {n}",
-    "partOf": {
-      "third": "Third {n} of {total}",
-      "half": "Half {n} of {total}"
-    },
+    "partOf": "Third {n} of {total}",
     "steps": {
       "read": "Read",
       "memory": "Memory",
@@ -356,6 +361,15 @@
       "arabic": "Arabic",
       "latin": "Transliteration",
       "translation": "Translation"
+    },
+    "recitationBy": "Recitation by {name}",
+    "audio": {
+      "listen": "Listen",
+      "play": "Listen to the ayah",
+      "pause": "Pause",
+      "loop": "Loop",
+      "speed": "Change the speed",
+      "numberLocale": "en"
     }
   }
 }

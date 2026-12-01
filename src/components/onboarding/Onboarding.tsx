@@ -341,7 +341,7 @@ export function Onboarding({ t, locale }: { t: T; locale: Locale }) {
         return (
           // Cuatro opciones: en pantallas medianas y grandes van de dos en dos para que quepan
           <div className="grid gap-3 sm:grid-cols-2">
-            {(["ayah", "third", "half", "page"] as const).map((v) =>
+            {(["ayah", "third", "page"] as const).map((v) =>
               choice(answered.has("method") && plan.method === v, t.method.options[v], () => {
                 // Al cambiar de método, la cantidad diaria vuelve a la primera opción
                 update("method", { method: v, perDay: PER_DAY_OPTIONS[v][0] });

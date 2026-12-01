@@ -15,7 +15,7 @@ import {
   SKINS,
   type AvatarLook,
 } from "@/lib/avatar";
-import { estimateFinishDate, PLAN_STORAGE_KEY, type Plan } from "@/lib/plan";
+import { estimateFinishDate, PLAN_STORAGE_KEY, parsePlan, type Plan } from "@/lib/plan";
 import { saveStored, useStored } from "@/lib/useStored";
 import { AccessoryShape, Avatar } from "@/components/characters/Avatar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -87,7 +87,7 @@ function Tile({ selected, onClick, label, children }: { selected: boolean; onCli
 export function Profile({ t, onboarding, locale }: Props) {
   const savedPlan = useStored(PLAN_STORAGE_KEY);
   const savedLook = useStored(AVATAR_STORAGE_KEY);
-  const plan = useMemo<Plan | null>(() => (savedPlan ? JSON.parse(savedPlan) : null), [savedPlan]);
+  const plan = useMemo<Plan | null>(() => parsePlan(savedPlan), [savedPlan]);
   const stored = useMemo<AvatarLook>(() => (savedLook ? { ...DEFAULT_LOOK, ...JSON.parse(savedLook) } : DEFAULT_LOOK), [savedLook]);
 
   // Los cambios que está haciendo y aún no ha guardado (null = ninguno)
