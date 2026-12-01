@@ -350,6 +350,15 @@
     },
     "credits": "Text and translation: Quran Foundation (Quran.com)",
     "translationBy": "Translation by {name}",
+    "recitationBy": "Recitation by {name}",
+    "audio": {
+      "listen": "Listen",
+      "play": "Listen to the ayah",
+      "pause": "Pause",
+      "loop": "Loop",
+      "speed": "Change the speed",
+      "numberLocale": "en"
+    },
     "translationNote": "The translation helps you understand what you memorize. To repeat, switch back to Arabic or transliteration.",
     "translationBubble": "Now you know what it means",
     "error": {
