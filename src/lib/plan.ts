@@ -3,7 +3,7 @@ import { surahPages } from "./surahs";
 
 export type Goal = "quran" | "amma" | "juz";
 export type Direction = "start" | "end";
-export type Method = "ayah" | "third" | "half" | "page";
+export type Method = "ayah" | "third" | "page";
 export type DaysPerWeek = 3 | 5 | 7;
 export type Mode = "guided" | "free";
 
@@ -23,21 +23,36 @@ export type Plan = {
 
 export const PLAN_STORAGE_KEY = "twg-plan";
 
+
+// Lee el plan guardado en el navegador. Los planes antiguos de "media página" (que ya no existe)
+// se pasan a tercios: media página al día ≈ 2 tercios, una página entera = 1 página.
+export function parsePlan(saved: string | null): Plan | null {
+  if (!saved) return null;
+  const plan = JSON.parse(saved);
+  if (plan.method === "half") {
+    return plan.perDay >= 2
+      ? { ...plan, method: "page", perDay: 1 }
+      : { ...plan, method: "third", perDay: 2 };
+  }
+  // Ya no se ofrecen 3 tercios al día: eso es una página
+  if (plan.method === "third" && plan.perDay >= 3)
+    return { ...plan, method: "page", perDay: 1 };
+  return plan;
+}
+
 const LINES_PER_PAGE = 15;
 
 // Cuántas líneas del mushaf ocupa, de media, cada unidad
 const LINES_PER_UNIT: Record<Method, number> = {
   ayah: 1.5, // 6236 aleyas en 9060 líneas, aproximadamente
   third: 5,
-  half: 7.5,
   page: 15,
 };
 
 // Opciones de cantidad diaria para cada método
 export const PER_DAY_OPTIONS: Record<Method, number[]> = {
   ayah: [3, 5, 10],
-  third: [1, 2, 3],
-  half: [1, 2],
+  third: [1, 2], // 3 tercios ya sería una página
   page: [1, 2],
 };
 
