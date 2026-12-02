@@ -134,6 +134,14 @@ export async function getPageAyahs(page: number, translationId: number | null): 
   }));
 }
 
+// En qué página del mushaf empieza una aleya ("55:1" → 531)
+export async function getAyahPage(key: string): Promise<number> {
+  "use cache";
+  cacheLife("days");
+  const { verse } = await qf<{ verse: { page_number: number } }>(`/verses/by_key/${key}?words=false`);
+  return verse.page_number;
+}
+
 // ---------- Audio ----------
 
 type RecitationResource = {

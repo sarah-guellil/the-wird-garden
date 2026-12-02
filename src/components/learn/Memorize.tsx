@@ -4,22 +4,27 @@ import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Ayah } from "@/lib/quran";
 import { ayahWords, buildSession, splitAyah } from "@/lib/session";
+import { SURAHS } from "@/lib/surahs";
 import { AyaFull } from "@/components/characters/AyaFull";
 import { AyahMarker } from "./AyahMarker";
 
 // Pantalla de memorizar, aleya por aleya. La interfaz es fija: cabecera arriba,
 // el recuadro con la aleya en el centro y el "mando" abajo. Lo único que cambia
 // es lo que hay dentro del recuadro.
-// Pendiente: guardar progreso y celebración (fase 4).
+// Al terminar avisa con onFinish (quien la usa guarda el progreso y enseña la celebración).
 
 type Props = {
   t: Dictionary["learn"];
   info: string; // "Página 582 · aleyas 1–9"
   title: string; // "An-Naba" o "An-Nisa 176 · Al-Ma'idah 1–2"
-  part: { label: string; n: number; total: number } | null; // "Tercio 1 de 3"
+  // Los tercios de hoy, en orden: cuántas aleyas tiene cada uno y su nombre ("Tercio 1 de 3")
+  parts: { label: string | null; size: number }[];
   ayahs: Ayah[];
   translator: string | null;
   reciter: string | null;
+  // Se llama al terminar, con cuántas aleyas (desde el principio) has memorizado:
+  // todas si acabas, o menos si al terminar una sura eliges dejar el resto para mañana
+  onFinish?: (count: number) => void;
 };
 
 type View = "arabic" | "latin" | "translation";
@@ -65,13 +70,19 @@ export function Memorize({
   t,
   info,
   title,
-  part,
+  parts,
   ayahs,
   translator,
   reciter,
+  onFinish,
 }: Props) {
   // La sesión: la lista de unidades (aleyas, trozos, aleya entera, enlazar)
-  const [units] = useState(() => buildSession(ayahs));
+  const [units] = useState(() =>
+    buildSession(
+      ayahs,
+      parts.map((p) => p.size),
+    ),
+  );
   const [unitIndex, setUnitIndex] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [reps, setReps] = useState(0);
@@ -88,12 +99,27 @@ export function Memorize({
   const keepPlaying = useRef(false);
 
   const unit = units[unitIndex];
-  const step = unit.steps[stepIndex];
+  // (la unidad de "elegir si seguir" no tiene pasos: ahí no se cuentan repeticiones)
+  const step = unit.steps[stepIndex] ?? { kind: "read", count: 0 };
   const translating = view === "translation";
   const hide = step.kind === "memory" && !peek && !finished && !translating;
-  const current = unit.type === "link" ? ayahs.length - 1 : unit.ayahIndex;
-  // Audio de la aleya actual (al enlazar no hay audio: se recita todo de memoria)
-  const src = unit.type === "link" || finished ? null : ayahs[current].audio;
+  const current = unit.ayahIndex;
+  // Las unidades que abarcan varias aleyas: enlazar, la sura entera y elegir si seguir
+  const wide =
+    unit.type === "link" || unit.type === "surah" || unit.type === "choice";
+  // Audio de la aleya actual (en las unidades "anchas" no hay audio: se recita de memoria)
+  const src = wide || finished ? null : ayahs[current].audio;
+
+  // En qué tercio de hoy estás (para la cabecera de abajo a la derecha)
+  let partIndex = 0;
+  for (
+    let seen = parts[0].size;
+    seen <= current && partIndex < parts.length - 1;
+  ) {
+    partIndex++;
+    seen += parts[partIndex].size;
+  }
+  const part = parts[partIndex];
 
   // Cada toque es una repetición. Al completar un paso pasa al siguiente,
   // al completar la unidad pasa a la siguiente, y al acabar todas se termina.
@@ -105,12 +131,30 @@ export function Memorize({
     setStepIndex(0);
     if (unitIndex < units.length - 1) return setUnitIndex(unitIndex + 1);
     setFinished(true);
+    onFinish?.(ayahs.length);
+  }
+
+  // Al terminar una sura: seguir con lo que queda de hoy…
+  function keepGoing() {
+    setUnitIndex(unitIndex + 1);
+    setStepIndex(0);
+    setReps(0);
+  }
+
+  // …o dejarlo para mañana: se guarda lo hecho hasta aquí (hasta el final de la sura)
+  function leaveForTomorrow() {
+    setFinished(true);
+    onFinish?.(current + 1);
   }
 
   // Saltar a otra aleya (con los circulitos): empieza por su primera unidad
   function jump(ayahIndex: number) {
     setUnitIndex(
-      units.findIndex((u) => u.type !== "link" && u.ayahIndex === ayahIndex),
+      units.findIndex(
+        (u) =>
+          (u.type === "ayah" || u.type === "piece") &&
+          u.ayahIndex === ayahIndex,
+      ),
     );
     setStepIndex(0);
     setReps(0);
@@ -169,7 +213,11 @@ export function Memorize({
         ? t.link.bubble
         : unit.type === "join"
           ? t.join.bubble
-          : fill(t.aya[stepIndex], { n: step.count });
+          : unit.type === "surah"
+            ? fill(t.surah.bubble, { surah: SURAHS[unit.surah - 1].name })
+            : unit.type === "choice"
+              ? fill(t.choice.bubble, { surah: SURAHS[unit.surah - 1].name })
+              : fill(t.aya[stepIndex], { n: step.count });
 
   // Texto de una aleya en la vista elegida
   const textOf = (a: Ayah) =>
@@ -195,24 +243,50 @@ export function Memorize({
   // ---------- Lo que va dentro del recuadro ----------
 
   function stage() {
-    // Enlazar: todo el trozo de hoy seguido
-    if (unit.type === "link" && !finished) {
+    // Al terminar una sura: la felicitación (los botones para elegir van abajo, en el mando)
+    if (unit.type === "choice" && !finished) {
       return (
-        <p
-          dir={dir}
-          className={`leading-[2.1] ${blur} ${
-            isArabic
-              ? "text-justify font-quran text-[clamp(1.4rem,min(2.6vw,4.4svh),2.2rem)] [text-align-last:center]"
-              : "text-center text-[clamp(1rem,1.6vw,1.25rem)]"
-          }`}
-        >
-          {ayahs.map((a) => (
-            <span key={a.key}>
-              {textOf(a)}
-              <AyahMarker number={a.number} />{" "}
-            </span>
-          ))}
-        </p>
+        <div className="text-center">
+          <p className="font-display text-[clamp(2rem,4vw,3rem)] leading-tight">
+            {fill(t.choice.title, { surah: SURAHS[unit.surah - 1].name })}
+          </p>
+          <p className="mt-2 text-ink-soft">{t.choice.text}</p>
+        </div>
+      );
+    }
+
+    // Enlazar o la sura entera: varias aleyas seguidas, de memoria
+    if ((unit.type === "link" || unit.type === "surah") && !finished) {
+      const list =
+        unit.type === "link"
+          ? ayahs.slice(unit.from, unit.to)
+          : ayahs.filter((a) => a.surah === unit.surah);
+      // Si la sura es larga, aquí solo están las aleyas de hoy: lo avisamos
+      const partial =
+        unit.type === "surah" && list.length < SURAHS[unit.surah - 1].ayahs;
+      return (
+        <>
+          <p
+            dir={dir}
+            className={`leading-[2.1] ${blur} ${
+              isArabic
+                ? "text-justify font-quran text-[clamp(1.4rem,min(2.6vw,4.4svh),2.2rem)] [text-align-last:center]"
+                : "text-center text-[clamp(1rem,1.6vw,1.25rem)]"
+            }`}
+          >
+            {list.map((a) => (
+              <span key={a.key}>
+                {textOf(a)}
+                <AyahMarker number={a.number} />{" "}
+              </span>
+            ))}
+          </p>
+          {partial && (
+            <p className="mt-3 text-center text-sm text-ink-soft">
+              {fill(t.surah.partial, { surah: SURAHS[unit.surah - 1].name })}
+            </p>
+          )}
+        </>
       );
     }
 
@@ -324,7 +398,7 @@ export function Memorize({
           className="flex flex-wrap justify-center gap-1.5 px-4 pt-4"
         >
           {ayahs.map((a, i) => {
-            const done = finished || unit.type === "link" || i < current;
+            const done = finished || i < current || (wide && i <= current);
             return (
               <button
                 key={a.key}
@@ -397,7 +471,9 @@ export function Memorize({
                 ? t.steps.link
                 : unit.type === "join"
                   ? t.steps.join
-                  : t.steps[s.kind];
+                  : unit.type === "surah"
+                    ? t.steps.surah
+                    : t.steps[s.kind];
             return (
               <div
                 key={i}
@@ -438,7 +514,25 @@ export function Memorize({
             onEmptied={() => setPlaying(false)}
             onEnded={onEnded}
           />
-          {translating ? (
+          {unit.type === "choice" && !finished ? (
+            // Al terminar una sura: seguir hoy con lo que queda, o dejarlo para mañana
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={keepGoing}
+                className="rounded-2xl bg-rose-deep px-6 py-3 font-semibold text-surface"
+              >
+                {t.choice.keepGoing}
+              </button>
+              <button
+                type="button"
+                onClick={leaveForTomorrow}
+                className="rounded-2xl border-[1.5px] border-border bg-surface px-6 py-2.5 font-semibold text-ink-soft"
+              >
+                {t.choice.tomorrow}
+              </button>
+            </div>
+          ) : translating ? (
             <p className="flex h-24 w-56 items-center rounded-2xl bg-surface px-4 text-center text-xs text-ink-soft shadow-sm">
               {t.translationNote}
             </p>
@@ -539,15 +633,16 @@ export function Memorize({
               {finished
                 ? t.done.title
                 : unit.type === "link"
-                  ? `${part ? `${part.label} · ` : ""}${t.steps.link}`
-                  : `${part ? `${part.label} · ` : ""}${fill(t.ayahOf, { n: current + 1, total: ayahs.length })}`}
+                  ? `${part.label ? `${part.label} · ` : ""}${t.steps.link}`
+                  : `${part.label ? `${part.label} · ` : ""}${fill(t.ayahOf, { n: current + 1, total: ayahs.length })}`}
             </span>
-            {part && (
+            {/* Si hoy toca más de un tercio: una barrita por tercio (hechos en verde, el actual en rosa) */}
+            {parts.length > 1 && (
               <div className="flex gap-1">
-                {Array.from({ length: part.total }, (_, i) => (
+                {parts.map((_, i) => (
                   <span
                     key={i}
-                    className={`h-1.5 w-6 rounded-full ${i + 1 < part.n ? "bg-sage" : i + 1 === part.n ? "bg-rose" : "bg-border"}`}
+                    className={`h-1.5 w-6 rounded-full ${i < partIndex ? "bg-sage" : i === partIndex ? "bg-rose" : "bg-border"}`}
                   />
                 ))}
               </div>

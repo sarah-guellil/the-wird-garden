@@ -243,7 +243,7 @@
       "night": "Buenas noches, {name}"
     },
     "progress": "Llevas",
-    "progressSub": "{done} de {total} páginas",
+    "progressSub": "{done} de {total} aleyas",
     "finish": "Florecerá el",
     "finishSub": "a tu ritmo actual",
     "finishDone": "¡Completado!",
@@ -253,9 +253,11 @@
     "wird": "Tu wird de hoy",
     "wirdDone": "{done} de {total} hecho",
     "memorize": "🌱 Memorizar",
-    "memorizePage": "{amount} · página {page} · {surah}",
-    "memorizeAyah": "{amount} · {surah}",
     "memorizeDone": "¡Ya te lo sabes todo!",
+    "memorizeFrom": "{amount} · {surah}, desde la aleya {ayah}",
+    "memorizeNext": "Hecho hoy · Lo siguiente: {surah}, aleya {ayah}",
+    "more": "Memorizar más",
+    "streakKeep": "¡Sigue así!",
     "start": "Empezar",
     "review": "💧 Repasar",
     "reviewMore": "y {n} más",
@@ -322,7 +324,8 @@
       "read": "Leer",
       "memory": "Memoria",
       "join": "Aleya entera",
-      "link": "Enlazar"
+      "link": "Enlazar",
+      "surah": "Sura entera"
     },
     "aya": [
       "Léela {n} veces mirando",
@@ -335,6 +338,17 @@
     },
     "link": {
       "bubble": "Ahora todo seguido, de memoria"
+    },
+    "surah": {
+      "bubble": "Ahora {surah} entera, de memoria",
+      "partial": "{surah} es larga: aquí solo ves la parte de hoy, pero recítala entera."
+    },
+    "choice": {
+      "bubble": "¡Has terminado {surah}!",
+      "title": "¡Has terminado {surah}!",
+      "text": "Ma sha Allah. ¿Sigues hoy con lo que queda o lo dejas para mañana?",
+      "keepGoing": "Seguir hoy",
+      "tomorrow": "Dejarlo para mañana"
     },
     "read": {
       "tap": "Toca al leer"
@@ -358,6 +372,20 @@
       "loop": "Bucle",
       "speed": "Cambiar la velocidad",
       "numberLocale": "es"
+    },
+    "celebrate": {
+      "eyebrow": "¡Trozo memorizado!",
+      "title": "Ma sha Allah, {what}",
+      "bubble": "¡Qué bien lo has hecho!",
+      "seeds": "+{n} semilla|+{n} semillas",
+      "seedsTotal": "Ya tienes {n}. Gástalas en la boutique de Yasmin.",
+      "streak": "Racha de {n} día|Racha de {n} días",
+      "percent": "{n} % de tu objetivo",
+      "finish": "Terminas el {date}",
+      "goalDone": "¡Objetivo completado!",
+      "back": "Volver a Hoy",
+      "more": "Memorizar más",
+      "moreHint": "Si memorizas más hoy, mañana tendrás más que repasar."
     },
     "translationNote": "La traducción es para entender lo que memorizas. Para repetir, vuelve al árabe o a la transliteración.",
     "translationBubble": "Así entiendes lo que dice",
