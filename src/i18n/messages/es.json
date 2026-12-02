@@ -371,5 +371,42 @@
       "latin": "Transliteración",
       "translation": "Traducción"
     }
+  },
+  "progress": {
+    "noPlan": {
+      "title": "Tu flor te espera",
+      "text": "Haz tu plan y aquí verás cómo se abre tu flor del Corán, pétalo a pétalo.",
+      "cta": "Hacer mi plan"
+    },
+    "eyebrow": "Tu flor del Corán",
+    "title": "Cada sura que guardas abre un pétalo",
+    "flowerLabel": "Flor del Corán: Al-Fatiha en el centro y un pétalo por cada sura",
+    "hint": "Toca un pétalo para ver cómo vas con esa sura.",
+    "surahInfo": "Sura {n} · empieza en la página {page}",
+    "ayahs": "Te sabes {known} de {total} aleyas",
+    "close": "Cerrar",
+    "states": {
+      "known": "Me la sé",
+      "doubt": "Con dudas",
+      "current": "Memorizando",
+      "todo": "Por memorizar"
+    },
+    "known": "Suras que sabes",
+    "of": "de 114",
+    "percent": "{n}% del Corán",
+    "current": "Memorizando ahora",
+    "currentDetail": "Vas por la aleya {ayah} de {total}",
+    "allDone": "Ya te sabes todo tu objetivo. Ma sha Allah.",
+    "color": "Color de tu flor",
+    "colors": {
+      "rose": "Rosa",
+      "lilac": "Lila",
+      "peach": "Melocotón",
+      "sage": "Salvia",
+      "sky": "Cielo"
+    },
+    "names": "Nombres de las suras",
+    "latin": "Transliterados",
+    "arabic": "En árabe"
   }
 }
