@@ -12,9 +12,12 @@ export type Progress = {
   memorized: Record<string, string>; // "78:1" → día en que se memorizó, "2026-12-02"
   days: string[]; // días en que se ha memorizado algo, sin repetir
   seeds: number; // semillas para la boutique de Yasmin
+  // Aleyas que creías saber pero en la evaluación salieron como olvidadas o no sabidas.
+  // Dejan de contar como sabidas hasta que las vuelvas a memorizar.
+  forgotten: Record<string, "forgotten" | "unknown">;
 };
 
-const EMPTY: Progress = { memorized: {}, days: [], seeds: 0 };
+const EMPTY: Progress = { memorized: {}, days: [], seeds: 0, forgotten: {} };
 
 export function parseProgress(saved: string | null): Progress {
   if (!saved) return EMPTY;
@@ -84,14 +87,32 @@ function goalIndexes(plan: Plan): [number, number] {
   return [start, end];
 }
 
-// ¿Se sabe esta aleya? (porque marcó su sura en el onboarding o la ha memorizado aquí)
+// ¿Se sabe esta aleya? Sí, si la ha memorizado aquí, o si marcó su sura en el onboarding
+// y la evaluación no dijo que se le había olvidado.
 export const isKnown = (plan: Plan, progress: Progress, key: string) =>
-  plan.knownSurahs.includes(parseKey(key)[0]) || key in progress.memorized;
+  key in progress.memorized ||
+  (plan.knownSurahs.includes(parseKey(key)[0]) && !(key in progress.forgotten));
 
 // La siguiente aleya que toca memorizar, o null si ya se sabe todo el objetivo.
 // - Desde el principio: la primera que falte, en el orden del mushaf.
 // - Desde el final: las suras de mayor a menor, pero cada sura desde su principio.
+// - Antes que todo eso, lo olvidado en la evaluación: se vuelve a memorizar primero.
 export function nextAyah(plan: Plan, progress: Progress): string | null {
+  const forgotten = SURAHS.flatMap((s) =>
+    Array.from({ length: s.ayahs }, (_, i) => `${s.number}:${i + 1}`),
+  ).filter(
+    (key) =>
+      progress.forgotten[key] === "forgotten" && !(key in progress.memorized),
+  );
+  if (plan.goal === "quran" && plan.direction === "end") {
+    // Desde el final: la última sura con algo olvidado, desde su principio
+    const lastSurah = forgotten.length ? parseKey(forgotten.at(-1)!)[0] : 0;
+    const first = forgotten.find((key) => parseKey(key)[0] === lastSurah);
+    if (first) return first;
+  } else if (forgotten.length) {
+    return forgotten[0];
+  }
+
   const [start, end] = goalIndexes(plan);
   const surahs = SURAHS.filter(
     (s) =>
@@ -179,11 +200,37 @@ export function recordSession(
   const day = dayKey(today);
   const memorized = { ...progress.memorized };
   keys.forEach((key) => (memorized[key] ??= day));
+  // Lo que se vuelve a memorizar deja de estar olvidado
+  const forgotten = { ...progress.forgotten };
+  keys.forEach((key) => delete forgotten[key]);
   return {
+    ...progress,
     memorized,
+    forgotten,
     days: progress.days.includes(day) ? progress.days : [...progress.days, day],
     seeds: progress.seeds + keys.length,
   };
 }
 
 export const seedsFor = (keys: string[]) => keys.length;
+
+// Apunta una parte de la evaluación: el día cuenta para la racha (aunque no da semillas),
+// y si no te la sabías, sus aleyas dejan de contar como sabidas.
+export function recordEvaluation(
+  progress: Progress,
+  keys: string[],
+  rating: "fluent" | "unsure" | "forgotten" | "unknown",
+  today: Date,
+): Progress {
+  const day = dayKey(today);
+  const forgotten = { ...progress.forgotten };
+  keys.forEach((key) => {
+    if (rating === "forgotten" || rating === "unknown") forgotten[key] = rating;
+    else delete forgotten[key];
+  });
+  return {
+    ...progress,
+    forgotten,
+    days: progress.days.includes(day) ? progress.days : [...progress.days, day],
+  };
+}

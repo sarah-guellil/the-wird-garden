@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
@@ -11,6 +12,11 @@ import {
   PROGRESS_STORAGE_KEY,
   recordSession,
 } from "@/lib/progress";
+import {
+  EVALUATION_STORAGE_KEY,
+  parseEvaluation,
+  pendingParts,
+} from "@/lib/evaluation";
 import { SURAHS } from "@/lib/surahs";
 import { saveStored, useStored } from "@/lib/useStored";
 import { Memorize } from "./Memorize";
@@ -57,6 +63,7 @@ export function LearnSession({
   const hydrated = useHydrated();
   const plan = parsePlan(useStored(PLAN_STORAGE_KEY));
   const progress = parseProgress(useStored(PROGRESS_STORAGE_KEY));
+  const evaluation = parseEvaluation(useStored(EVALUATION_STORAGE_KEY));
   // Las aleyas que has memorizado en esta sesión (cuando terminas)
   const [done, setDone] = useState<string[] | null>(null);
 
@@ -65,6 +72,22 @@ export function LearnSession({
       <p className="flex flex-1 items-center justify-center py-20 text-ink-soft">
         {t.loading}
       </p>
+    );
+  }
+
+  // Si queda algo por evaluar, todavía no se memoriza nada nuevo
+  if (plan && pendingParts(plan, evaluation).length > 0) {
+    return (
+      <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center px-6 py-20 text-center">
+        <h1 className="font-display text-3xl">{t.evaluateFirst.title}</h1>
+        <p className="mt-3 text-ink-soft">{t.evaluateFirst.text}</p>
+        <Link
+          href={`/${locale}/evaluate`}
+          className="mt-6 rounded-2xl bg-rose-deep px-8 py-3 font-semibold text-surface"
+        >
+          {t.evaluateFirst.cta}
+        </Link>
+      </div>
     );
   }
 

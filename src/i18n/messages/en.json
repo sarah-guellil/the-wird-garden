@@ -254,10 +254,6 @@
     "wirdDone": "{done} of {total} done",
     "memorize": "🌱 Memorize",
     "memorizeDone": "You already know it all!",
-    "memorizeFrom": "{amount} · {surah}, from ayah {ayah}",
-    "memorizeNext": "Done today · Next: {surah}, ayah {ayah}",
-    "more": "Memorize more",
-    "streakKeep": "Keep it up!",
     "start": "Start",
     "review": "💧 Review",
     "reviewMore": "and {n} more",
@@ -267,6 +263,16 @@
       "title": "You don't have a garden yet",
       "text": "Answer a few questions from Aya and we'll prepare a plan for you.",
       "cta": "Start my garden"
+    },
+    "memorizeFrom": "{amount} · {surah}, from ayah {ayah}",
+    "memorizeNext": "Done today · Next: {surah}, ayah {ayah}",
+    "more": "Memorize more",
+    "streakKeep": "Keep it up!",
+    "evaluation": {
+      "title": "🌸 Check-in · {done} of {total}",
+      "text": "Before memorizing anything new, recite what you already know.",
+      "start": "Start",
+      "resume": "Continue"
     }
   },
   "profile": {
@@ -314,7 +320,7 @@
   "learn": {
     "back": "Today",
     "loading": "Preparing your wird…",
-    "info": "Page {page} · ayahs {ayahs}",
+    "info": "P. {page} · ayahs {ayahs}",
     "pageOnly": "Page {page}",
     "ayahOf": "ayah {n} of {total}",
     "pieceOf": "part {n} of {total}",
@@ -338,17 +344,6 @@
     },
     "link": {
       "bubble": "Now all of it, from memory"
-    },
-    "surah": {
-      "bubble": "Now all of {surah}, from memory",
-      "partial": "{surah} is long: you only see today's part here, but recite it all."
-    },
-    "choice": {
-      "bubble": "You finished {surah}!",
-      "title": "You finished {surah}!",
-      "text": "Ma sha Allah. Keep going today with what's left, or leave it for tomorrow?",
-      "keepGoing": "Keep going today",
-      "tomorrow": "Leave it for tomorrow"
     },
     "read": {
       "tap": "Tap as you read"
@@ -398,9 +393,25 @@
       "back": "Back to Today",
       "more": "Memorize more",
       "moreHint": "If you memorize more today, you'll have more to review tomorrow."
+    },
+    "surah": {
+      "bubble": "Now all of {surah}, from memory",
+      "partial": "{surah} is long: you only see today's part here, but recite it all."
+    },
+    "choice": {
+      "bubble": "You finished {surah}!",
+      "title": "You finished {surah}!",
+      "text": "Ma sha Allah. Keep going today with what's left, or leave it for tomorrow?",
+      "keepGoing": "Keep going today",
+      "tomorrow": "Leave it for tomorrow"
+    },
+    "evaluateFirst": {
+      "title": "First, what you already know",
+      "text": "Before memorizing anything new, recite the surahs you already know. It saves as you go, so you can take several days.",
+      "cta": "Go to the check-in"
     }
   },
-    "progress": {
+  "progress": {
     "noPlan": {
       "title": "Your flower is waiting",
       "text": "Make your plan and you'll see your Quran flower open here, petal by petal.",
@@ -436,5 +447,44 @@
     "names": "Surah names",
     "latin": "Transliterated",
     "arabic": "In Arabic"
+  },
+  "evaluate": {
+    "count": "Check-in · {n} of {total}",
+    "surahInfo": "Surah {n} · {total} ayahs",
+    "pageInfo": "P. {page} · ayahs {ayahs}",
+    "bubble": "Do you know it? Recite it from memory",
+    "bubblePeek": "No rush. How did it go?",
+    "hint": "Recite it all from memory, then choose. It saves straight away.",
+    "ratings": {
+      "unknown": {
+        "label": "I don't know it",
+        "then": "to memorize"
+      },
+      "forgotten": {
+        "label": "Forgotten",
+        "then": "memorized first"
+      },
+      "unsure": {
+        "label": "Unsure",
+        "then": "reviewed more often"
+      },
+      "fluent": {
+        "label": "Fluent",
+        "then": "to review"
+      }
+    },
+    "nothing": "There's nothing to check: you didn't mark any surah as known.",
+    "back": "Back to Today",
+    "summary": {
+      "title": "You know {n} surah, ma sha Allah|You know {n} surahs, ma sha Allah",
+      "fluent": "{n} fluent|{n} fluent",
+      "unsure": "{n} unsure|{n} unsure",
+      "forgotten": "{n} forgotten|{n} forgotten",
+      "unknown": "{n} you didn't know|{n} you didn't know",
+      "text": "Fluent ones go to review; unsure ones will be reviewed more often these weeks; forgotten ones are memorized again before anything new.",
+      "percent": "{n}% of your goal",
+      "finish": "You finish on {date}",
+      "start": "Start memorizing"
+    }
   }
 }

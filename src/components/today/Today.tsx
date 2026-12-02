@@ -14,6 +14,12 @@ import {
   PROGRESS_STORAGE_KEY,
   streak as countStreak,
 } from "@/lib/progress";
+import {
+  evaluationParts,
+  EVALUATION_STORAGE_KEY,
+  parseEvaluation,
+  pendingParts,
+} from "@/lib/evaluation";
 import { reviewSurahs } from "@/lib/today";
 import { SURAHS } from "@/lib/surahs";
 import { useStored } from "@/lib/useStored";
@@ -55,6 +61,8 @@ export function Today({ t, units, varieties, locale }: Props) {
     () => parseProgress(progressSaved),
     [progressSaved],
   );
+  // La evaluación inicial: lo que ya sabías y todavía no has recitado
+  const evaluationSaved = useStored(EVALUATION_STORAGE_KEY);
 
   // Todavía en el servidor, o sin plan: invitamos a hacer el onboarding
   if (!plan) {
@@ -98,9 +106,16 @@ export function Today({ t, units, varieties, locale }: Props) {
         .replace(".", "")
     : t.finishDone;
 
+  // Mientras quede algo por evaluar, no se memoriza nada nuevo
+  const evaluation = parseEvaluation(evaluationSaved);
+  const evaluationTotal = evaluationParts(plan).length;
+  const evaluationLeft = pendingParts(plan, evaluation).length;
+  const evaluating = evaluationLeft > 0;
+
   // Lo nuevo de hoy: la siguiente aleya que te falta, según tu plan
   const next = nextAyah(plan, progressData);
-  const doneToday = progressData.days.includes(dayKey(now));
+  // ¿Has memorizado algo hoy? (los días de evaluación cuentan para la racha, pero no son "lo nuevo")
+  const doneToday = Object.values(progressData.memorized).includes(dayKey(now));
   const amount = fill(units[plan.method], { n: plan.perDay });
   const [nextSurah, nextNumber] = next ? next.split(":").map(Number) : [0, 0];
   const memorizeDetail = !next
@@ -275,31 +290,57 @@ export function Today({ t, units, varieties, locale }: Props) {
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-rose bg-rose-soft/40 p-3 sm:flex-nowrap">
-              <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-surface ${
-                  doneToday ? "bg-sage" : "bg-rose-deep"
-                }`}
-              >
-                {doneToday ? "✓" : "1"}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{t.memorize}</p>
-                <p className="text-sm text-ink-soft">{memorizeDetail}</p>
-              </div>
-              {next && (
+            {evaluating ? (
+              // Primero, la evaluación de lo que ya sabes
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-rose bg-rose-soft/40 p-3 sm:flex-nowrap">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-deep text-sm font-bold text-surface">
+                  1
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">
+                    {fill(t.evaluation.title, {
+                      done: evaluationTotal - evaluationLeft,
+                      total: evaluationTotal,
+                    })}
+                  </p>
+                  <p className="text-sm text-ink-soft">{t.evaluation.text}</p>
+                </div>
                 <Link
-                  href={`/${locale}/learn?from=${next}&method=${plan.method}&perDay=${plan.perDay}`}
-                  className={`w-full rounded-2xl px-6 py-2.5 text-center font-semibold sm:w-auto ${
-                    doneToday
-                      ? "border-[1.5px] border-border bg-surface text-ink-soft"
-                      : "bg-rose-deep text-surface"
+                  href={`/${locale}/evaluate`}
+                  className="w-full rounded-2xl bg-rose-deep px-6 py-2.5 text-center font-semibold text-surface sm:w-auto"
+                >
+                  {evaluationLeft < evaluationTotal
+                    ? t.evaluation.resume
+                    : t.evaluation.start}
+                </Link>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-rose bg-rose-soft/40 p-3 sm:flex-nowrap">
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-surface ${
+                    doneToday ? "bg-sage" : "bg-rose-deep"
                   }`}
                 >
-                  {doneToday ? t.more : t.start}
-                </Link>
-              )}
-            </div>
+                  {doneToday ? "✓" : "1"}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{t.memorize}</p>
+                  <p className="text-sm text-ink-soft">{memorizeDetail}</p>
+                </div>
+                {next && (
+                  <Link
+                    href={`/${locale}/learn?from=${next}&method=${plan.method}&perDay=${plan.perDay}`}
+                    className={`w-full rounded-2xl px-6 py-2.5 text-center font-semibold sm:w-auto ${
+                      doneToday
+                        ? "border-[1.5px] border-border bg-surface text-ink-soft"
+                        : "bg-rose-deep text-surface"
+                    }`}
+                  >
+                    {doneToday ? t.more : t.start}
+                  </Link>
+                )}
+              </div>
+            )}
 
             <div className="mt-2 flex items-center gap-3 rounded-2xl border-2 border-dashed border-border p-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage/20 text-sm font-bold text-ink">
