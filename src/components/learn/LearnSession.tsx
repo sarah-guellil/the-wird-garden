@@ -17,18 +17,17 @@ import { Memorize } from "./Memorize";
 import { Celebration } from "./Celebration";
 
 // Una sesión de memorizar, de principio a fin:
-// 1. Quita del trozo las aleyas que ya te sabes.
+// 1. Quita de cada tercio las aleyas que ya te sabes.
 // 2. Enseña la pantalla de memorizar.
 // 3. Al terminar, apunta lo memorizado (progreso) y enseña la celebración.
 
 type Props = {
   t: Dictionary["learn"];
   locale: Locale;
-  page: number;
-  part: { label: string; n: number; total: number } | null;
   method: Method;
   perDay: number;
-  ayahs: Ayah[];
+  // Los tercios de hoy (uno o varios). part es el número de tercio en su página (null si es por aleyas).
+  parts: { page: number; part: number | null; ayahs: Ayah[] }[];
   translator: string | null;
   reciter: string | null;
 };
@@ -49,11 +48,9 @@ const fill = (text: string, vars: Record<string, string | number>) =>
 export function LearnSession({
   t,
   locale,
-  page,
-  part,
   method,
   perDay,
-  ayahs,
+  parts,
   translator,
   reciter,
 }: Props) {
@@ -86,11 +83,20 @@ export function LearnSession({
     );
   }
 
-  // Quitamos lo que ya te sabes. Si ya te lo sabías todo, lo enseñamos igual (para repasar).
-  const unknown = plan
-    ? ayahs.filter((a) => !isKnown(plan, progress, a.key))
-    : ayahs;
-  const todo = unknown.length > 0 ? unknown : ayahs;
+  // Quitamos de cada tercio lo que ya te sabes, y quitamos los tercios que se quedan vacíos.
+  // Si ya te lo sabías todo, lo enseñamos igual (para repasar).
+  const fresh = parts
+    .map((p) => ({
+      ...p,
+      ayahs: plan
+        ? p.ayahs.filter((a) => !isKnown(plan, progress, a.key))
+        : p.ayahs,
+    }))
+    .filter((p) => p.ayahs.length > 0);
+  const today = fresh.length > 0 ? fresh : parts;
+  const todo = today.flatMap((p) => p.ayahs);
+  const pages = [...new Set(today.map((p) => p.page))];
+  const page = pages.length > 1 ? `${pages[0]}–${pages.at(-1)}` : `${pages[0]}`;
 
   // Cabecera. Si hoy toca una sola sura: "Página 582 · aleyas 1–9" y "An-Naba".
   // Si toca más de una, cada sura con sus aleyas: "An-Nisa 176 · Al-Ma'idah 1–2".
@@ -113,8 +119,9 @@ export function LearnSession({
       : fill(t.info, { page, ayahs: range(todo) });
 
   // Al terminar la última repetición: guardamos lo memorizado y pasamos a la celebración
-  function finish() {
-    const keys = todo.map((a) => a.key);
+  // (count: cuántas aleyas, desde el principio; menos que todas si lo dejas para mañana)
+  function finish(count: number) {
+    const keys = todo.slice(0, count).map((a) => a.key);
     saveStored(PROGRESS_STORAGE_KEY, recordSession(progress, keys, new Date()));
     setDone(keys);
   }
@@ -126,7 +133,10 @@ export function LearnSession({
       t={t}
       info={info}
       title={title}
-      part={part}
+      parts={today.map((p) => ({
+        label: p.part ? fill(t.partOf, { n: p.part, total: 3 }) : null,
+        size: p.ayahs.length,
+      }))}
       ayahs={todo}
       translator={translator}
       reciter={reciter}

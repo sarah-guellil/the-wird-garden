@@ -51,3 +51,7 @@ export function portionFrom(
   const part = Math.min(3, Math.ceil(line / 5));
   return { ayahs: ayahsInPortion(ayahs, method, part, perDay), part };
 }
+
+// El tercio que viene después: el siguiente de la página, o el primero de la página siguiente
+export const nextThird = (page: number, part: number): [number, number] =>
+  part < 3 ? [page, part + 1] : [page + 1, 1];

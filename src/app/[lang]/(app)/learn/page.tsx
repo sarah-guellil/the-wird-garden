@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LearnSession } from "@/components/learn/LearnSession";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { ayahsInPortion, partsPerPage, portionFrom } from "@/lib/portion";
+import { ayahsInPortion, nextThird, portionFrom } from "@/lib/portion";
 import {
   getAyahPage,
   getPageAudio,
@@ -82,35 +82,25 @@ async function LearnContent({
     );
   }
 
-  const fill = (text: string, vars: Record<string, string | number>) =>
-    text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? ""));
-  const partInfo =
-    method === "third"
-      ? {
-          label: fill(t.learn.partOf, { n: data.part, total: partsPerPage(method) }),
-          n: data.part,
-          total: partsPerPage(method),
-        }
-      : null;
-
   return (
     // key: si cambia el trozo (por ejemplo, con "Memorizar más"), la sesión empieza de cero
     <LearnSession
-      key={`${data.page}-${data.ayahs[0].key}`}
+      key={data.parts[0].ayahs[0].key}
       t={t.learn}
       locale={locale}
-      page={data.page}
-      part={partInfo}
       method={method}
       perDay={perDay}
-      ayahs={data.ayahs}
+      parts={data.parts}
       translator={data.translation?.name ?? null}
       reciter={data.reciter}
     />
   );
 }
 
-// Trae las aleyas de la página, se queda con las del trozo que toca y les añade el audio
+// Lo que toca hoy, en tercios. Cada tercio es { page, part, ayahs }.
+// - Por aleyas: un solo trozo, desde la aleya que toca.
+// - Por tercios: el tercio de esa aleya y, si son 2 al día, el siguiente.
+// - Por páginas: los 3 tercios de su página (y los de la siguiente, si son 2 páginas).
 async function loadPortion(
   locale: string,
   where: { from: string | null; page: number; part: number },
@@ -118,17 +108,45 @@ async function loadPortion(
   perDay: number,
 ) {
   const translation = await getTranslation(locale);
-  const page = where.from ? await getAyahPage(where.from) : where.page;
-  const all = await getPageAyahs(page, translation?.id ?? null);
+  const firstPage = where.from ? await getAyahPage(where.from) : where.page;
 
-  let ayahs: Ayah[];
-  let part = where.part;
-  if (where.from) {
-    ({ ayahs, part } = portionFrom(all, method, where.from, perDay));
+  // Las páginas que hagan falta, cada una pedida una sola vez
+  const pages = new Map<number, Ayah[]>();
+  const pageAyahs = async (page: number) => {
+    if (!pages.has(page))
+      pages.set(page, await getPageAyahs(page, translation?.id ?? null));
+    return pages.get(page)!;
+  };
+
+  // Qué tercios tocan: [página, tercio]
+  let wanted: [number, number][];
+  let parts: { page: number; part: number | null; ayahs: Ayah[] }[] = [];
+  if (method === "ayah") {
+    const all = await pageAyahs(firstPage);
+    const portion = where.from
+      ? portionFrom(all, method, where.from, perDay).ayahs
+      : ayahsInPortion(all, method, where.part, perDay);
+    parts = [{ page: firstPage, part: null, ayahs: portion }];
+    wanted = [];
+  } else if (method === "third") {
+    const start = where.from
+      ? portionFrom(await pageAyahs(firstPage), method, where.from, perDay).part
+      : where.part;
+    wanted = [[firstPage, start]];
+    while (wanted.length < perDay) wanted.push(nextThird(...wanted.at(-1)!));
   } else {
-    ayahs = ayahsInPortion(all, method, part, perDay);
+    wanted = [];
+    for (let i = 0; i < perDay; i++)
+      wanted.push([firstPage + i, 1], [firstPage + i, 2], [firstPage + i, 3]);
   }
-  if (ayahs.length === 0)
+
+  for (const [page, part] of wanted) {
+    if (page > 604) break;
+    const ayahs = ayahsInPortion(await pageAyahs(page), "third", part, 1);
+    parts.push({ page, part, ayahs });
+  }
+  parts = parts.filter((p) => p.ayahs.length > 0);
+  if (parts.length === 0)
     throw new Error("Esta parte de la página no tiene aleyas");
 
   // El audio es un extra: si falla, se puede memorizar igual (sin el botón de escuchar)
@@ -136,13 +154,18 @@ async function loadPortion(
   try {
     const recitation = await getRecitation();
     if (recitation) {
-      const audio = await getPageAudio(page, recitation.id);
+      const audio: Record<string, string> = {};
+      for (const page of new Set(parts.map((p) => p.page)))
+        Object.assign(audio, await getPageAudio(page, recitation.id));
       // Copias nuevas de cada aleya con su audio (no tocamos lo que viene de la caché)
-      ayahs = ayahs.map((a) => ({ ...a, audio: audio[a.key] ?? null }));
+      parts = parts.map((p) => ({
+        ...p,
+        ayahs: p.ayahs.map((a) => ({ ...a, audio: audio[a.key] ?? null })),
+      }));
       reciter = recitation.name;
     }
   } catch (error) {
     console.error(error);
   }
-  return { ayahs, translation, reciter, page, part };
+  return { parts, translation, reciter };
 }
