@@ -26,3 +26,28 @@ export function ayahsInPortion(ayahs: Ayah[], method: Method, part: number, perD
     return firstLine >= from && firstLine <= to;
   });
 }
+
+
+// El trozo de hoy a partir de la aleya que toca ("from"):
+// - por tercios: el tercio donde empieza esa aleya, entero (con lo que haya antes y después en él)
+// - por aleyas: esa aleya y las siguientes de la página, hasta perDay
+// - por página: la página entera
+// Devuelve también la parte (el número de tercio), para la cabecera.
+export function portionFrom(
+  ayahs: Ayah[],
+  method: Method,
+  from: string,
+  perDay: number,
+): { ayahs: Ayah[]; part: number } {
+  const onPage = ayahs.filter((a) => a.words.length > 0);
+  const index = Math.max(
+    0,
+    onPage.findIndex((a) => a.key === from),
+  );
+  if (method === "ayah")
+    return { ayahs: onPage.slice(index, index + perDay), part: 1 };
+  if (method === "page") return { ayahs: onPage, part: 1 };
+  const line = onPage[index]?.words[0].line ?? 1;
+  const part = Math.min(3, Math.ceil(line / 5));
+  return { ayahs: ayahsInPortion(ayahs, method, part, perDay), part };
+}

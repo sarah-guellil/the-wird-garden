@@ -20,6 +20,7 @@ type Props = {
   ayahs: Ayah[];
   translator: string | null;
   reciter: string | null;
+    onFinish?: () => void; // se llama al terminar la última repetición
 };
 
 type View = "arabic" | "latin" | "translation";
@@ -69,6 +70,7 @@ export function Memorize({
   ayahs,
   translator,
   reciter,
+  onFinish,
 }: Props) {
   // La sesión: la lista de unidades (aleyas, trozos, aleya entera, enlazar)
   const [units] = useState(() => buildSession(ayahs));
@@ -105,6 +107,7 @@ export function Memorize({
     setStepIndex(0);
     if (unitIndex < units.length - 1) return setUnitIndex(unitIndex + 1);
     setFinished(true);
+    onFinish?.();
   }
 
   // Saltar a otra aleya (con los circulitos): empieza por su primera unidad

@@ -15,7 +15,12 @@ import {
   SKINS,
   type AvatarLook,
 } from "@/lib/avatar";
-import { estimateFinishDate, PLAN_STORAGE_KEY, parsePlan, type Plan } from "@/lib/plan";
+import { PLAN_STORAGE_KEY, parsePlan, type Plan } from "@/lib/plan";
+import {
+  finishDate,
+  parseProgress,
+  PROGRESS_STORAGE_KEY,
+} from "@/lib/progress";
 import { saveStored, useStored } from "@/lib/useStored";
 import { AccessoryShape, Avatar } from "@/components/characters/Avatar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -87,6 +92,7 @@ function Tile({ selected, onClick, label, children }: { selected: boolean; onCli
 export function Profile({ t, onboarding, locale }: Props) {
   const savedPlan = useStored(PLAN_STORAGE_KEY);
   const savedLook = useStored(AVATAR_STORAGE_KEY);
+    const savedProgress = useStored(PROGRESS_STORAGE_KEY);
   const plan = useMemo<Plan | null>(() => parsePlan(savedPlan), [savedPlan]);
   const stored = useMemo<AvatarLook>(() => (savedLook ? { ...DEFAULT_LOOK, ...JSON.parse(savedLook) } : DEFAULT_LOOK), [savedLook]);
 
@@ -107,7 +113,10 @@ export function Profile({ t, onboarding, locale }: Props) {
   }
 
   const label = "text-sm font-bold";
-  const finish = plan ? estimateFinishDate(plan, new Date()) : null;
+  // La misma fecha de fin que en Hoy: con lo que de verdad llevas memorizado
+  const finish = plan
+    ? finishDate(plan, parseProgress(savedProgress), new Date())
+    : null;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-6 pb-10">

@@ -243,7 +243,7 @@
       "night": "Good evening, {name}"
     },
     "progress": "You've done",
-    "progressSub": "{done} of {total} pages",
+    "progressSub": "{done} of {total} ayahs",
     "finish": "Blooms on",
     "finishSub": "at your current pace",
     "finishDone": "Completed!",
@@ -253,9 +253,11 @@
     "wird": "Today's wird",
     "wirdDone": "{done} of {total} done",
     "memorize": "🌱 Memorize",
-    "memorizePage": "{amount} · page {page} · {surah}",
-    "memorizeAyah": "{amount} · {surah}",
     "memorizeDone": "You already know it all!",
+    "memorizeFrom": "{amount} · {surah}, from ayah {ayah}",
+    "memorizeNext": "Done today · Next: {surah}, ayah {ayah}",
+    "more": "Memorize more",
+    "streakKeep": "Keep it up!",
     "start": "Start",
     "review": "💧 Review",
     "reviewMore": "and {n} more",
@@ -370,6 +372,20 @@
       "loop": "Loop",
       "speed": "Change the speed",
       "numberLocale": "en"
+    },
+    "celebrate": {
+      "eyebrow": "Portion memorized!",
+      "title": "Ma sha Allah, {what}",
+      "bubble": "You did so well!",
+      "seeds": "+{n} seed|+{n} seeds",
+      "seedsTotal": "You now have {n}. Spend them in Yasmin's boutique.",
+      "streak": "{n}-day streak|{n}-day streak",
+      "percent": "{n}% of your goal",
+      "finish": "You'll finish on {date}",
+      "goalDone": "Goal completed!",
+      "back": "Back to Today",
+      "more": "Memorize more",
+      "moreHint": "If you memorize more today, you'll have more to review tomorrow."
     }
   }
 }
