@@ -371,5 +371,42 @@
       "speed": "Change the speed",
       "numberLocale": "en"
     }
+  },
+    "progress": {
+    "noPlan": {
+      "title": "Your flower is waiting",
+      "text": "Make your plan and you'll see your Quran flower open here, petal by petal.",
+      "cta": "Make my plan"
+    },
+    "eyebrow": "Your Quran flower",
+    "title": "Every surah you keep opens a petal",
+    "flowerLabel": "Quran flower: Al-Fatiha in the centre and one petal for each surah",
+    "hint": "Tap a petal to see how you're doing with that surah.",
+    "surahInfo": "Surah {n} · starts on page {page}",
+    "ayahs": "You know {known} of {total} ayahs",
+    "close": "Close",
+    "states": {
+      "known": "I know it",
+      "doubt": "Unsure",
+      "current": "Memorizing",
+      "todo": "To memorize"
+    },
+    "known": "Surahs you know",
+    "of": "of 114",
+    "percent": "{n}% of the Quran",
+    "current": "Memorizing now",
+    "currentDetail": "You're on ayah {ayah} of {total}",
+    "allDone": "You already know your whole goal. Ma sha Allah.",
+    "color": "Your flower's colour",
+    "colors": {
+      "rose": "Rose",
+      "lilac": "Lilac",
+      "peach": "Peach",
+      "sage": "Sage",
+      "sky": "Sky"
+    },
+    "names": "Surah names",
+    "latin": "Transliterated",
+    "arabic": "In Arabic"
   }
 }
