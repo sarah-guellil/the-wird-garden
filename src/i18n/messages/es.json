@@ -254,10 +254,6 @@
     "wirdDone": "{done} de {total} hecho",
     "memorize": "🌱 Memorizar",
     "memorizeDone": "¡Ya te lo sabes todo!",
-    "memorizeFrom": "{amount} · {surah}, desde la aleya {ayah}",
-    "memorizeNext": "Hecho hoy · Lo siguiente: {surah}, aleya {ayah}",
-    "more": "Memorizar más",
-    "streakKeep": "¡Sigue así!",
     "start": "Empezar",
     "review": "💧 Repasar",
     "reviewMore": "y {n} más",
@@ -267,6 +263,16 @@
       "title": "Todavía no tienes jardín",
       "text": "Responde unas preguntas a Aya y te preparamos un plan a tu medida.",
       "cta": "Empezar mi jardín"
+    },
+    "memorizeFrom": "{amount} · {surah}, desde la aleya {ayah}",
+    "memorizeNext": "Hecho hoy · Lo siguiente: {surah}, aleya {ayah}",
+    "more": "Memorizar más",
+    "streakKeep": "¡Sigue así!",
+    "evaluation": {
+      "title": "🌸 Evaluación · {done} de {total}",
+      "text": "Antes de memorizar nada nuevo, recita lo que ya sabes.",
+      "start": "Empezar",
+      "resume": "Seguir"
     }
   },
   "profile": {
@@ -314,7 +320,7 @@
   "learn": {
     "back": "Hoy",
     "loading": "Preparando tu wird…",
-    "info": "Página {page} · aleyas {ayahs}",
+    "info": "Pág. {page} · aleyas {ayahs}",
     "pageOnly": "Página {page}",
     "ayahOf": "aleya {n} de {total}",
     "pieceOf": "trozo {n} de {total}",
@@ -339,17 +345,6 @@
     "link": {
       "bubble": "Ahora todo seguido, de memoria"
     },
-    "surah": {
-      "bubble": "Ahora {surah} entera, de memoria",
-      "partial": "{surah} es larga: aquí solo ves la parte de hoy, pero recítala entera."
-    },
-    "choice": {
-      "bubble": "¡Has terminado {surah}!",
-      "title": "¡Has terminado {surah}!",
-      "text": "Ma sha Allah. ¿Sigues hoy con lo que queda o lo dejas para mañana?",
-      "keepGoing": "Seguir hoy",
-      "tomorrow": "Dejarlo para mañana"
-    },
     "read": {
       "tap": "Toca al leer"
     },
@@ -364,6 +359,18 @@
     },
     "credits": "Texto y traducción: Quran Foundation (Quran.com)",
     "translationBy": "Traducción de {name}",
+    "translationNote": "La traducción es para entender lo que memorizas. Para repetir, vuelve al árabe o a la transliteración.",
+    "translationBubble": "Así entiendes lo que dice",
+    "error": {
+      "title": "No hemos podido cargar el Corán",
+      "text": "Revisa tu conexión a internet. Si estás programando, comprueba las claves de Quran Foundation en .env.local."
+    },
+    "view": "Cómo ver el texto",
+    "views": {
+      "arabic": "Árabe",
+      "latin": "Transliteración",
+      "translation": "Traducción"
+    },
     "recitationBy": "Recitación de {name}",
     "audio": {
       "listen": "Escuchar",
@@ -387,17 +394,21 @@
       "more": "Memorizar más",
       "moreHint": "Si memorizas más hoy, mañana tendrás más que repasar."
     },
-    "translationNote": "La traducción es para entender lo que memorizas. Para repetir, vuelve al árabe o a la transliteración.",
-    "translationBubble": "Así entiendes lo que dice",
-    "error": {
-      "title": "No hemos podido cargar el Corán",
-      "text": "Revisa tu conexión a internet. Si estás programando, comprueba las claves de Quran Foundation en .env.local."
+    "surah": {
+      "bubble": "Ahora {surah} entera, de memoria",
+      "partial": "{surah} es larga: aquí solo ves la parte de hoy, pero recítala entera."
     },
-    "view": "Cómo ver el texto",
-    "views": {
-      "arabic": "Árabe",
-      "latin": "Transliteración",
-      "translation": "Traducción"
+    "choice": {
+      "bubble": "¡Has terminado {surah}!",
+      "title": "¡Has terminado {surah}!",
+      "text": "Ma sha Allah. ¿Sigues hoy con lo que queda o lo dejas para mañana?",
+      "keepGoing": "Seguir hoy",
+      "tomorrow": "Dejarlo para mañana"
+    },
+    "evaluateFirst": {
+      "title": "Primero, lo que ya sabes",
+      "text": "Antes de memorizar nada nuevo, recita las suras que ya te sabes. Se guarda al momento, así que puedes hacerlo en varios días.",
+      "cta": "Ir a la evaluación"
     }
   },
   "progress": {
@@ -436,5 +447,44 @@
     "names": "Nombres de las suras",
     "latin": "Transliterados",
     "arabic": "En árabe"
+  },
+  "evaluate": {
+    "count": "Evaluación · {n} de {total}",
+    "surahInfo": "Sura {n} · {total} aleyas",
+    "pageInfo": "Pág. {page} · aleyas {ayahs}",
+    "bubble": "¿Te la sabes? Recítala de memoria",
+    "bubblePeek": "Sin prisa. ¿Cómo ha ido?",
+    "hint": "Recítala entera de memoria y luego elige. Se guarda al momento.",
+    "ratings": {
+      "unknown": {
+        "label": "No la sé",
+        "then": "por memorizar"
+      },
+      "forgotten": {
+        "label": "Olvidada",
+        "then": "se memoriza primero"
+      },
+      "unsure": {
+        "label": "Con dudas",
+        "then": "repaso frecuente"
+      },
+      "fluent": {
+        "label": "Fluida",
+        "then": "al repaso"
+      }
+    },
+    "nothing": "No hay nada que evaluar: no marcaste ninguna sura como sabida.",
+    "back": "Volver a Hoy",
+    "summary": {
+      "title": "Sabes {n} sura, ma sha Allah|Sabes {n} suras, ma sha Allah",
+      "fluent": "{n} fluida|{n} fluidas",
+      "unsure": "{n} con dudas|{n} con dudas",
+      "forgotten": "{n} olvidada|{n} olvidadas",
+      "unknown": "{n} que no sabías|{n} que no sabías",
+      "text": "Las fluidas pasan al repaso; las de dudas se repasarán más a menudo estas semanas; las olvidadas se vuelven a memorizar antes que lo nuevo.",
+      "percent": "{n}% de tu objetivo",
+      "finish": "Terminas el {date}",
+      "start": "Empezar a memorizar"
+    }
   }
 }
