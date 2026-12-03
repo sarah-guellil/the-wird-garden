@@ -18,6 +18,8 @@ import {
   type PetalState,
 } from "@/lib/flower";
 import { ARABIC_NAMES, SURAHS } from "@/lib/surahs";
+import { EVALUATION_STORAGE_KEY, parseEvaluation } from "@/lib/evaluation";
+import { parseReview, REVIEW_STORAGE_KEY, unsureSurahs } from "@/lib/review";
 import { saveStored, useStored } from "@/lib/useStored";
 import { QuranFlower } from "./QuranFlower";
 
@@ -57,15 +59,20 @@ export function ProgressView({ t, locale }: Props) {
   const planSaved = useStored(PLAN_STORAGE_KEY);
   const progressSaved = useStored(PROGRESS_STORAGE_KEY);
   const flowerSaved = useStored(FLOWER_STORAGE_KEY);
+  const evaluationSaved = useStored(EVALUATION_STORAGE_KEY);
+  const reviewSaved = useStored(REVIEW_STORAGE_KEY);
   const plan = useMemo(() => parsePlan(planSaved), [planSaved]);
   const progress = useMemo(() => parseProgress(progressSaved), [progressSaved]);
   const settings = parseFlower(flowerSaved);
   const [selected, setSelected] = useState<number | null>(null);
 
-  // El estado de cada sura (se recalcula solo si cambia el plan o el progreso)
+  // El estado de cada sura (se recalcula solo si cambia el plan, el progreso o las notas)
   const states = useMemo(
-    () => (plan ? surahStates(plan, progress) : []),
-    [plan, progress],
+    () =>
+      plan
+        ? surahStates(plan, progress, unsureSurahs(parseReview(reviewSaved), parseEvaluation(evaluationSaved)))
+        : [],
+    [plan, progress, reviewSaved, evaluationSaved],
   );
 
   if (!hydrated) {
@@ -91,7 +98,7 @@ export function ProgressView({ t, locale }: Props) {
     saveStored(FLOWER_STORAGE_KEY, { ...settings, ...changes });
 
   // Los números de la derecha
-  const knownCount = states.filter((s) => s === "known").length;
+  const knownCount = states.filter((s) => s === "known" || s === "doubt").length;
   const knownTotal = SURAHS.reduce(
     (sum, s) => sum + knownAyahs(plan, progress, s.number),
     0,
@@ -127,7 +134,7 @@ export function ProgressView({ t, locale }: Props) {
             />
           </div>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-semibold text-ink-soft">
-            {(["known", "current", "todo"] as const).map((state) => (
+            {(["known", "doubt", "current", "todo"] as const).map((state) => (
               <span key={state} className="inline-flex items-center gap-1.5">
                 <Swatch state={state} color={settings.color} />
                 {t.states[state]}

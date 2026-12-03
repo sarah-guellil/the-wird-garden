@@ -22,13 +22,14 @@ export function knownAyahs(plan: Plan, progress: Progress, surah: number) {
   return count;
 }
 
-// El estado de las 114 suras, como lista: states[0] es Al-Fatiha
-export function surahStates(plan: Plan, progress: Progress): PetalState[] {
+// El estado de las 114 suras, como lista: states[0] es Al-Fatiha.
+// unsure: las suras que salieron "con dudas" (en la evaluación o en el repaso)
+export function surahStates(plan: Plan, progress: Progress, unsure = new Set<number>()): PetalState[] {
   const next = nextAyah(plan, progress);
   const nextSurah = next ? Number(next.split(":")[0]) : 0;
   return SURAHS.map((s) => {
     const known = knownAyahs(plan, progress, s.number);
-    if (known === s.ayahs) return "known";
+    if (known === s.ayahs) return unsure.has(s.number) ? "doubt" : "known";
     // La que toca ahora, o una que tienes empezada
     if (s.number === nextSurah || known > 0) return "current";
     return "todo";

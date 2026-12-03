@@ -46,8 +46,9 @@ export function AppNav({ t, locale }: { t: Dictionary["nav"]; locale: string }) 
 
   const items = SECTIONS.map((section) => {
     const href = `/${locale}/${section}`;
-    // Memorizar (/learn) se abre desde Hoy, así que ahí también marcamos Hoy
-    const active = pathname.startsWith(href) || (section === "today" && pathname.startsWith(`/${locale}/learn`));
+    // Memorizar, evaluar y repasar se abren desde Hoy, así que ahí también marcamos Hoy
+    const fromToday = ["learn", "evaluate", "review"].some((page) => pathname.startsWith(`/${locale}/${page}`));
+    const active = pathname.startsWith(href) || (section === "today" && fromToday);
     return { section, href, label: t[section], active };
   });
 

@@ -256,9 +256,7 @@
     "memorizeDone": "¡Ya te lo sabes todo!",
     "start": "Empezar",
     "review": "💧 Repasar",
-    "reviewMore": "y {n} más",
-    "reviewNothing": "Aún no hay nada que regar. Mañana repasarás lo de hoy.",
-    "later": "Después",
+    "reviewNothing": "Hoy no toca repasar. Mañana repasarás lo de hoy.",
     "noPlan": {
       "title": "Todavía no tienes jardín",
       "text": "Responde unas preguntas a Aya y te preparamos un plan a tu medida.",
@@ -273,7 +271,11 @@
       "text": "Antes de memorizar nada nuevo, recita lo que ya sabes.",
       "start": "Empezar",
       "resume": "Seguir"
-    }
+    },
+    "reviewLeft": "💧 Reciente · {recent}   🌿 Antiguo · {old}",
+    "reviewDone": "✓ Hecho hoy. Mañana más.",
+    "reviewAfterEvaluation": "Cuando termines la evaluación empezará tu repaso diario.",
+    "reviewStart": "Repasar"
   },
   "profile": {
     "title": "Tu perfil",
@@ -486,5 +488,41 @@
       "finish": "Terminas el {date}",
       "start": "Empezar a memorizar"
     }
+  },
+  "review": {
+    "recentInfo": "Repaso reciente · memorizado el {date}",
+    "dailyInfo": "Repaso a diario · página {page}",
+    "oldInfo": "Repaso antiguo · página {page}",
+    "recentLeft": "💧 Reciente · {n}",
+    "oldLeft": "🌿 Antiguo · {n}",
+    "bubble": "Recítalo de memoria",
+    "bubblePeek": "Sin prisa. ¿Cómo ha ido?",
+    "hint": "Recítalo entero de memoria y luego di cómo ha ido. Así sabemos cuándo volver a repasarlo.",
+    "ratings": {
+      "forgot": {
+        "label": "Se me olvidó",
+        "recent": "una semana más a diario",
+        "old": "a diario 7 días"
+      },
+      "unsure": {
+        "label": "Con dudas",
+        "recent": "vuelve mañana",
+        "old": "vuelve en {n} día|vuelve en {n} días"
+      },
+      "fluent": {
+        "label": "Fluida",
+        "recent": "vuelve mañana",
+        "old": "vuelve en {n} día|vuelve en {n} días"
+      }
+    },
+    "done": {
+      "title": "¡Repaso hecho!",
+      "text": "Ma sha Allah. Has regado todo lo que tocaba hoy."
+    },
+    "nothing": {
+      "title": "Hoy no toca repasar",
+      "text": "Lo que memorices hoy empezará a repasarse mañana."
+    },
+    "back": "Volver a Hoy"
   }
 }
