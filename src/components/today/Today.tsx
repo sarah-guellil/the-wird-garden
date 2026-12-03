@@ -20,7 +20,7 @@ import {
   parseEvaluation,
   pendingParts,
 } from "@/lib/evaluation";
-import { reviewSurahs } from "@/lib/today";
+import { parseReview, REVIEW_STORAGE_KEY, reviewToday } from "@/lib/review";
 import { SURAHS } from "@/lib/surahs";
 import { useStored } from "@/lib/useStored";
 import { AyaFull } from "@/components/characters/AyaFull";
@@ -63,6 +63,8 @@ export function Today({ t, units, varieties, locale }: Props) {
   );
   // La evaluación inicial: lo que ya sabías y todavía no has recitado
   const evaluationSaved = useStored(EVALUATION_STORAGE_KEY);
+  // El repaso: cómo te fue con cada trozo y cuándo vuelve
+  const reviewSaved = useStored(REVIEW_STORAGE_KEY);
 
   // Todavía en el servidor, o sin plan: invitamos a hacer el onboarding
   if (!plan) {
@@ -126,23 +128,25 @@ export function Today({ t, units, varieties, locale }: Props) {
         ayah: nextNumber,
       });
 
-  // Lo que toca regar
-  const review = reviewSurahs(plan);
-  const reviewText =
-    review.length === 0
+  // Lo que toca regar hoy: lo reciente (cada día) y lo antiguo (por turnos).
+  // Mientras dura la evaluación no hay repaso aparte: la evaluación ya es repasar.
+  const review = evaluating
+    ? null
+    : reviewToday(plan, progressData, evaluation, parseReview(reviewSaved), now);
+  const reviewLeft = review ? review.recent.length + review.old.length : 0;
+  const reviewDone = review !== null && review.total > 0 && reviewLeft === 0;
+  const reviewText = !review
+    ? t.reviewAfterEvaluation
+    : review.total === 0
       ? t.reviewNothing
-      : review
-          .slice(0, 3)
-          .map((s) => s.name)
-          .join(" · ") +
-        (review.length > 3
-          ? ` ${fill(t.reviewMore, { n: review.length - 3 })}`
-          : "");
+      : reviewDone
+        ? t.reviewDone
+        : fill(t.reviewLeft, { recent: review.recent.length, old: review.old.length });
 
-  // Racha y tareas hechas hoy (el repaso llegará más adelante)
+  // Racha y tareas hechas hoy: lo nuevo y, si hoy toca, el repaso
   const streak = countStreak(progressData, now);
-  const tasksDone = doneToday ? 1 : 0;
-  const tasksTotal = review.length > 0 ? 2 : 1;
+  const tasksTotal = review && review.total > 0 ? 2 : 1;
+  const tasksDone = (doneToday ? 1 : 0) + (reviewDone ? 1 : 0);
 
   // Anillo de progreso: la longitud del trazo es la circunferencia (2πr)
   const circumference = 2 * Math.PI * 21;
@@ -342,18 +346,30 @@ export function Today({ t, units, varieties, locale }: Props) {
               </div>
             )}
 
-            <div className="mt-2 flex items-center gap-3 rounded-2xl border-2 border-dashed border-border p-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage/20 text-sm font-bold text-ink">
-                2
+            {/* El repaso: se resalta cuando hay algo pendiente */}
+            <div
+              className={`mt-2 flex flex-wrap items-center gap-3 rounded-2xl border-2 p-3 sm:flex-nowrap ${
+                reviewLeft > 0 ? "border-rose bg-rose-soft/40" : "border-dashed border-border"
+              }`}
+            >
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                  reviewDone ? "bg-sage text-surface" : reviewLeft > 0 ? "bg-rose-deep text-surface" : "bg-sage/20 text-ink"
+                }`}
+              >
+                {reviewDone ? "✓" : "2"}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{t.review}</p>
                 <p className="text-sm text-ink-soft">{reviewText}</p>
               </div>
-              {review.length > 0 && (
-                <span className="shrink-0 text-sm text-ink-soft">
-                  {t.later}
-                </span>
+              {reviewLeft > 0 && (
+                <Link
+                  href={`/${locale}/review`}
+                  className="w-full rounded-2xl bg-rose-deep px-6 py-2.5 text-center font-semibold text-surface sm:w-auto"
+                >
+                  {t.reviewStart}
+                </Link>
               )}
             </div>
           </section>

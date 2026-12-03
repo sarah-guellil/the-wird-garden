@@ -256,9 +256,7 @@
     "memorizeDone": "You already know it all!",
     "start": "Start",
     "review": "💧 Review",
-    "reviewMore": "and {n} more",
-    "reviewNothing": "Nothing to water yet. Tomorrow you'll review today's portion.",
-    "later": "Next",
+    "reviewNothing": "Nothing to review today. Tomorrow you'll review today's portion.",
     "noPlan": {
       "title": "You don't have a garden yet",
       "text": "Answer a few questions from Aya and we'll prepare a plan for you.",
@@ -273,7 +271,11 @@
       "text": "Before memorizing anything new, recite what you already know.",
       "start": "Start",
       "resume": "Continue"
-    }
+    },
+    "reviewLeft": "💧 Recent · {recent}   🌿 Older · {old}",
+    "reviewDone": "✓ Done today. More tomorrow.",
+    "reviewAfterEvaluation": "Your daily review starts once you finish the check-in.",
+    "reviewStart": "Review"
   },
   "profile": {
     "title": "Your profile",
@@ -486,5 +488,41 @@
       "finish": "You finish on {date}",
       "start": "Start memorizing"
     }
+  },
+  "review": {
+    "recentInfo": "Recent review · memorized on {date}",
+    "dailyInfo": "Daily review · page {page}",
+    "oldInfo": "Older review · page {page}",
+    "recentLeft": "💧 Recent · {n}",
+    "oldLeft": "🌿 Older · {n}",
+    "bubble": "Recite it from memory",
+    "bubblePeek": "No rush. How did it go?",
+    "hint": "Recite it all from memory, then say how it went. That tells us when to bring it back.",
+    "ratings": {
+      "forgot": {
+        "label": "I forgot it",
+        "recent": "one more week, daily",
+        "old": "daily for 7 days"
+      },
+      "unsure": {
+        "label": "Unsure",
+        "recent": "back tomorrow",
+        "old": "back in {n} day|back in {n} days"
+      },
+      "fluent": {
+        "label": "Fluent",
+        "recent": "back tomorrow",
+        "old": "back in {n} day|back in {n} days"
+      }
+    },
+    "done": {
+      "title": "Review done!",
+      "text": "Ma sha Allah. You've watered everything that was due today."
+    },
+    "nothing": {
+      "title": "Nothing to review today",
+      "text": "What you memorize today starts being reviewed tomorrow."
+    },
+    "back": "Back to Today"
   }
 }
