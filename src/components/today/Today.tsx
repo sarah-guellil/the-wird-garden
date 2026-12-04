@@ -24,6 +24,12 @@ import { parseReview, REVIEW_STORAGE_KEY, reviewToday } from "@/lib/review";
 import { SURAHS } from "@/lib/surahs";
 import { useStored } from "@/lib/useStored";
 import { AyaFull } from "@/components/characters/AyaFull";
+import {
+  DoneIcon,
+  SproutIcon,
+  WateringCanIcon,
+  WirdBar,
+} from "./TodayParts";
 
 type Props = {
   t: Dictionary["today"];
@@ -68,15 +74,17 @@ export function Today({ t, units, varieties, locale }: Props) {
   // Todavía en el servidor, o sin plan: invitamos a hacer el onboarding
   if (!plan) {
     return (
-      <div className="mx-auto max-w-md px-6 pt-16 text-center">
-        <h1 className="font-display text-3xl">{t.noPlan.title}</h1>
-        <p className="mt-3 text-ink-soft">{t.noPlan.text}</p>
-        <Link
-          href={`/${locale}/start`}
-          className="mt-6 inline-block rounded-2xl bg-rose-deep px-8 py-3 font-semibold text-surface"
-        >
-          {t.noPlan.cta}
-        </Link>
+      <div className="flex flex-1 items-center justify-center px-6 pb-10">
+        <div className="max-w-md rounded-3xl bg-surface/90 px-8 py-10 text-center backdrop-blur">
+          <h1 className="font-display text-3xl">{t.noPlan.title}</h1>
+          <p className="mt-3 text-ink-soft">{t.noPlan.text}</p>
+          <Link
+            href={`/${locale}/start`}
+            className="mt-6 inline-block rounded-2xl bg-rose-deep px-8 py-3 font-semibold text-surface"
+          >
+            {t.noPlan.cta}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -89,6 +97,11 @@ export function Today({ t, units, varieties, locale }: Props) {
       : hour < 20
         ? t.greeting.afternoon
         : t.greeting.night;
+  // Los viernes, el saludo es otro
+  const greetingText = fill(
+    now.getDay() === 5 ? t.greeting.friday : greeting,
+    { name: plan.name },
+  );
   const today = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
@@ -150,18 +163,52 @@ export function Today({ t, units, varieties, locale }: Props) {
   // Anillo de progreso: la longitud del trazo es la circunferencia (2πr)
   const circumference = 2 * Math.PI * 21;
 
+  // Lo que dice Aya, según cómo vaya el día
+  const tip = evaluating
+    ? t.ayaTip.evaluation
+    : next && !doneToday
+      ? fill(t.ayaTip.memorize, { amount, surah: SURAHS[nextSurah - 1].name })
+      : reviewLeft > 0
+        ? t.ayaTip.review
+        : t.ayaTip.done;
+
+  // La tarea grande de hoy: la evaluación si todavía te queda, y si no, memorizar
+  const main = evaluating
+    ? {
+        icon: <SproutIcon size={72} />,
+        title: fill(t.evaluation.title, {
+          done: evaluationTotal - evaluationLeft,
+          total: evaluationTotal,
+        }),
+        detail: t.evaluation.text,
+        href: `/${locale}/evaluate`,
+        action: evaluationLeft < evaluationTotal ? t.evaluation.resume : t.evaluation.start,
+        done: false,
+      }
+    : {
+        icon: doneToday ? <DoneIcon size={72} /> : <SproutIcon size={72} />,
+        title: t.memorize,
+        detail: memorizeDetail,
+        href: next
+          ? `/${locale}/learn?from=${next}&method=${plan.method}&perDay=${plan.perDay}`
+          : null,
+        action: doneToday ? t.more : t.start,
+        done: doneToday,
+      };
+
   return (
-    <div className="flex flex-1 flex-col lg:min-h-0">
-      <div className="flex-1 lg:min-h-0 lg:overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl px-6 pb-6">
-          {/* Saludo de Aya (en una tarjeta, para que se lea sobre el cielo) */}
-          <div className="flex items-center gap-4 rounded-3xl bg-surface/85 p-3 backdrop-blur">
-            <div className="shrink-0 overflow-hidden rounded-full bg-[#E8EFE6]">
-              <AyaFull face height={54} />
-            </div>
-            <div>
-              <h1 className="font-display text-3xl leading-tight">
-                {fill(greeting, { name: plan.name })}
+    <div className="relative flex flex-1 flex-col lg:min-h-0">
+      {/* Todo va centrado en la pantalla (my-auto). Si no cabe, se desplaza. */}
+      <div className="flex flex-1 flex-col lg:min-h-0 lg:overflow-y-auto">
+        <div className="mx-auto my-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-4 sm:px-6 lg:pb-10">
+          {/* Saludo */}
+          <div className="flex max-w-full items-center gap-3 self-center rounded-full bg-surface/85 py-2 pr-6 pl-2 backdrop-blur">
+            <span className="shrink-0 overflow-hidden rounded-full bg-[#E8EFE6]">
+              <AyaFull face height={52} />
+            </span>
+            <div className="min-w-0">
+              <h1 className="font-display text-2xl leading-tight sm:text-3xl">
+                {greetingText}
               </h1>
               <p className="text-sm text-ink-soft first-letter:uppercase">
                 {today} · {fill(varieties[plan.goal], { n: plan.juz })}
@@ -169,12 +216,78 @@ export function Today({ t, units, varieties, locale }: Props) {
             </div>
           </div>
 
-          {/* Las tres cifras: progreso, fecha de fin y racha */}
-          <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
-            <div className="flex flex-col items-center gap-1 rounded-2xl border border-border bg-surface p-3 text-center sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-start">
+          {/* En pantallas pequeñas, Aya te dice lo de hoy aquí; en las grandes, desde su rincón */}
+          <p className="rounded-3xl bg-surface/85 px-5 py-3 text-center font-display text-xl leading-snug backdrop-blur xl:hidden">
+            {tip}
+          </p>
+
+          {/* Tu wird de hoy: primero lo nuevo, después el repaso */}
+          <section className="rounded-[2rem] bg-surface/90 p-4 shadow-lg backdrop-blur sm:p-7">
+            <div className="flex items-baseline justify-between">
+              <h2 className="font-display text-3xl">{t.wird}</h2>
+              <p className="text-sm text-ink-soft">
+                {fill(t.wirdDone, { done: tasksDone, total: tasksTotal })}
+              </p>
+            </div>
+            <WirdBar fraction={tasksDone / tasksTotal} />
+
+            {/* Lo nuevo (o la evaluación): la tarea grande */}
+            <div
+              className={`mt-4 flex flex-col items-center gap-3 rounded-3xl border-2 p-4 text-center sm:flex-row sm:gap-4 sm:p-5 sm:text-start ${
+                main.done ? "border-border bg-surface/60" : "border-rose bg-rose-soft/40"
+              }`}
+            >
+              <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-surface p-3 shadow-sm sm:h-24 sm:w-24 [&>svg]:h-full [&>svg]:w-full">
+                {main.icon}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-2xl leading-tight sm:text-3xl">{main.title}</p>
+                <p className="mt-1 text-ink-soft">{main.detail}</p>
+              </div>
+              {main.href && (
+                <Link
+                  href={main.href}
+                  className={`w-full rounded-2xl px-8 py-3.5 text-center text-lg font-semibold sm:w-auto ${
+                    main.done
+                      ? "border-[1.5px] border-border bg-surface text-ink-soft"
+                      : "bg-rose-deep text-surface"
+                  }`}
+                >
+                  {main.action}
+                </Link>
+              )}
+            </div>
+
+            {/* El repaso: se resalta cuando hay algo pendiente */}
+            <div
+              className={`mt-3 flex flex-wrap items-center gap-3 rounded-3xl border-2 p-4 sm:flex-nowrap ${
+                reviewLeft > 0 ? "border-rose bg-rose-soft/40" : "border-dashed border-border"
+              }`}
+            >
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface shadow-sm">
+                {reviewDone ? <DoneIcon size={40} /> : <WateringCanIcon size={40} />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-2xl leading-tight">{t.review}</p>
+                <p className="text-sm text-ink-soft">{reviewText}</p>
+              </div>
+              {reviewLeft > 0 && (
+                <Link
+                  href={`/${locale}/review`}
+                  className="w-full rounded-2xl bg-rose-deep px-6 py-2.5 text-center font-semibold text-surface sm:w-auto"
+                >
+                  {t.reviewStart}
+                </Link>
+              )}
+            </div>
+          </section>
+
+          {/* Las tres cifras en una barra: progreso, fecha de fin y racha */}
+          <div className="grid grid-cols-3 divide-x divide-border rounded-3xl bg-surface/90 py-3 backdrop-blur">
+            <div className="flex flex-col items-center justify-center gap-1 px-2 text-center sm:flex-row sm:gap-3 sm:text-start">
               <svg
                 viewBox="0 0 52 52"
-                className="h-10 w-10 shrink-0 sm:h-13 sm:w-13"
+                className="h-10 w-10 shrink-0 sm:h-12 sm:w-12"
                 aria-hidden="true"
               >
                 <circle
@@ -194,34 +307,22 @@ export function Today({ t, units, varieties, locale }: Props) {
                   strokeWidth="6"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
-                  strokeDashoffset={
-                    circumference * (1 - progress.percent / 100)
-                  }
+                  strokeDashoffset={circumference * (1 - progress.percent / 100)}
                   transform="rotate(-90 26 26)"
                 />
               </svg>
               <div>
                 <p className="text-xs text-ink-soft">{t.progress}</p>
-                <p className="font-display text-xl sm:text-2xl">
-                  {progress.percent} %
-                </p>
-                <p className="hidden text-xs text-ink-soft sm:block">
-                  {fill(t.progressSub, {
-                    done: progress.done,
-                    total: progress.total,
-                  })}
+                <p className="font-display text-xl sm:text-2xl">{progress.percent} %</p>
+                <p className="hidden text-xs text-ink-soft md:block">
+                  {fill(t.progressSub, { done: progress.done, total: progress.total })}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col items-center gap-1 rounded-2xl border border-border bg-surface p-3 text-center sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-start">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-soft sm:h-11 sm:w-11">
-                <svg
-                  viewBox="-12 -12 24 24"
-                  width="24"
-                  height="24"
-                  aria-hidden="true"
-                >
+            <div className="flex flex-col items-center justify-center gap-1 px-2 text-center sm:flex-row sm:gap-3 sm:text-start">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-soft sm:h-12 sm:w-12">
+                <svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true">
                   {[0, 72, 144, 216, 288].map((r) => (
                     <ellipse
                       key={r}
@@ -238,21 +339,14 @@ export function Today({ t, units, varieties, locale }: Props) {
               <div>
                 <p className="text-xs text-ink-soft">{t.finish}</p>
                 <p className="font-display text-xl sm:text-2xl">{finishText}</p>
-                <p className="hidden text-xs text-ink-soft sm:block">
-                  {t.finishSub}
-                </p>
+                <p className="hidden text-xs text-ink-soft md:block">{t.finishSub}</p>
               </div>
             </div>
 
-            <div className="flex flex-col items-center gap-1 rounded-2xl border border-border bg-surface p-3 text-center sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-start">
+            <div className="flex flex-col items-center justify-center gap-1 px-2 text-center sm:flex-row sm:gap-3 sm:text-start">
               {/* La racha es un sol: cuantos más días, más brilla (más adelante) */}
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FBF1DE] sm:h-11 sm:w-11">
-                <svg
-                  viewBox="-12 -12 24 24"
-                  width="26"
-                  height="26"
-                  aria-hidden="true"
-                >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FBF1DE] sm:h-12 sm:w-12">
+                <svg viewBox="-12 -12 24 24" width="26" height="26" aria-hidden="true">
                   {[0, 45, 90, 135, 180, 225, 270, 315].map((r) => (
                     <path
                       key={r}
@@ -271,108 +365,21 @@ export function Today({ t, units, varieties, locale }: Props) {
                 <p className="font-display text-xl sm:text-2xl">
                   {fill(t.streakValue, { n: streak })}
                 </p>
-                <p className="hidden text-xs text-ink-soft sm:block">
+                <p className="hidden text-xs text-ink-soft md:block">
                   {streak > 0 ? t.streakKeep : t.streakStart}
                 </p>
               </div>
             </div>
           </div>
-
-          {/* Tu wird de hoy: primero lo nuevo, después el repaso */}
-          <section className="mt-3 rounded-3xl border border-border bg-surface p-4">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-2xl">{t.wird}</h2>
-              <p className="text-sm text-ink-soft">
-                {fill(t.wirdDone, { done: tasksDone, total: tasksTotal })}
-              </p>
-            </div>
-            <div className="mt-2 mb-3 h-1.5 rounded-full bg-rose-soft">
-              <div
-                className="h-1.5 rounded-full bg-sage"
-                style={{ width: `${(tasksDone / tasksTotal) * 100}%` }}
-              />
-            </div>
-
-            {evaluating ? (
-              // Primero, la evaluación de lo que ya sabes
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-rose bg-rose-soft/40 p-3 sm:flex-nowrap">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-deep text-sm font-bold text-surface">
-                  1
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">
-                    {fill(t.evaluation.title, {
-                      done: evaluationTotal - evaluationLeft,
-                      total: evaluationTotal,
-                    })}
-                  </p>
-                  <p className="text-sm text-ink-soft">{t.evaluation.text}</p>
-                </div>
-                <Link
-                  href={`/${locale}/evaluate`}
-                  className="w-full rounded-2xl bg-rose-deep px-6 py-2.5 text-center font-semibold text-surface sm:w-auto"
-                >
-                  {evaluationLeft < evaluationTotal
-                    ? t.evaluation.resume
-                    : t.evaluation.start}
-                </Link>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-rose bg-rose-soft/40 p-3 sm:flex-nowrap">
-                <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-surface ${
-                    doneToday ? "bg-sage" : "bg-rose-deep"
-                  }`}
-                >
-                  {doneToday ? "✓" : "1"}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{t.memorize}</p>
-                  <p className="text-sm text-ink-soft">{memorizeDetail}</p>
-                </div>
-                {next && (
-                  <Link
-                    href={`/${locale}/learn?from=${next}&method=${plan.method}&perDay=${plan.perDay}`}
-                    className={`w-full rounded-2xl px-6 py-2.5 text-center font-semibold sm:w-auto ${
-                      doneToday
-                        ? "border-[1.5px] border-border bg-surface text-ink-soft"
-                        : "bg-rose-deep text-surface"
-                    }`}
-                  >
-                    {doneToday ? t.more : t.start}
-                  </Link>
-                )}
-              </div>
-            )}
-
-            {/* El repaso: se resalta cuando hay algo pendiente */}
-            <div
-              className={`mt-2 flex flex-wrap items-center gap-3 rounded-2xl border-2 p-3 sm:flex-nowrap ${
-                reviewLeft > 0 ? "border-rose bg-rose-soft/40" : "border-dashed border-border"
-              }`}
-            >
-              <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                  reviewDone ? "bg-sage text-surface" : reviewLeft > 0 ? "bg-rose-deep text-surface" : "bg-sage/20 text-ink"
-                }`}
-              >
-                {reviewDone ? "✓" : "2"}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{t.review}</p>
-                <p className="text-sm text-ink-soft">{reviewText}</p>
-              </div>
-              {reviewLeft > 0 && (
-                <Link
-                  href={`/${locale}/review`}
-                  className="w-full rounded-2xl bg-rose-deep px-6 py-2.5 text-center font-semibold text-surface sm:w-auto"
-                >
-                  {t.reviewStart}
-                </Link>
-              )}
-            </div>
-          </section>
         </div>
+      </div>
+
+      {/* Aya, de pie en el césped, con lo de hoy (solo en pantallas grandes) */}
+      <div className="pointer-events-none absolute right-10 bottom-0 hidden xl:block">
+        <p className="absolute right-6 bottom-full mb-3 w-64 rounded-3xl bg-surface px-5 py-3 font-display text-xl leading-snug shadow-lg after:absolute after:-bottom-1.5 after:left-1/2 after:h-4 after:w-4 after:-translate-x-1/2 after:rotate-45 after:bg-surface after:content-['']">
+          {tip}
+        </p>
+        <AyaFull height={320} />
       </div>
     </div>
   );
