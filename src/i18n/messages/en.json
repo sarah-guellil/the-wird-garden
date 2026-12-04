@@ -240,7 +240,8 @@
     "greeting": {
       "morning": "Good morning, {name}",
       "afternoon": "Good afternoon, {name}",
-      "night": "Good evening, {name}"
+      "night": "Good evening, {name}",
+    "friday": "Jumu'ah mubarak, {name}!"
     },
     "progress": "You've done",
     "progressSub": "{done} of {total} ayahs",
@@ -252,10 +253,10 @@
     "streakStart": "Start today",
     "wird": "Today's wird",
     "wirdDone": "{done} of {total} done",
-    "memorize": "🌱 Memorize",
+    "memorize": "Memorize",
     "memorizeDone": "You already know it all!",
     "start": "Start",
-    "review": "💧 Review",
+    "review": "Review",
     "reviewNothing": "Nothing to review today. Tomorrow you'll review today's portion.",
     "noPlan": {
       "title": "You don't have a garden yet",
@@ -267,7 +268,7 @@
     "more": "Memorize more",
     "streakKeep": "Keep it up!",
     "evaluation": {
-      "title": "🌸 Check-in · {done} of {total}",
+      "title": "Check-in · {done} of {total}",
       "text": "Before memorizing anything new, recite what you already know.",
       "start": "Start",
       "resume": "Continue"
@@ -275,6 +276,12 @@
     "reviewLeft": "💧 Recent · {recent}   🌿 Older · {old}",
     "reviewDone": "✓ Done today. More tomorrow.",
     "reviewAfterEvaluation": "Your daily review starts once you finish the check-in.",
+    "ayaTip": {
+      "evaluation": "First, let's see what you remember of what you already know. Take your time!",
+      "memorize": "Today you have {amount} of {surah}. You can do it!",
+      "review": "Today's new portion is done. Now let's water what you already know.",
+      "done": "You've done everything today! See you tomorrow, in sha Allah."
+    },
     "reviewStart": "Review"
   },
   "profile": {
