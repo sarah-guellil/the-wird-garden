@@ -331,3 +331,17 @@ body {
 .packet-in {
   animation: packet-in 0.7s ease-out both;
 }
+
+/* ---------- Fondo de cielo: aparece con un fundido al llegar al navegador ---------- */
+@keyframes sky-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sky-fade-in {
+  animation: sky-fade-in 0.8s ease-out both;
+}

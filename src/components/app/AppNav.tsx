@@ -61,7 +61,10 @@ export function AppNav({ t, locale }: { t: Dictionary["nav"]; locale: string }) 
   return (
     <>
       {/* Ordenador: pastillas arriba */}
-      <nav aria-label={t.label} className="hidden gap-1 md:flex">
+      <nav
+        aria-label={t.label}
+        className="hidden gap-1 rounded-full bg-surface/80 p-1 backdrop-blur md:flex"
+      >
         {items.map(({ section, href, label, active }) => (
           <Link
             key={section}
@@ -80,7 +83,7 @@ export function AppNav({ t, locale }: { t: Dictionary["nav"]; locale: string }) 
       {/* Móvil: barra fija abajo */}
       <nav
         aria-label={t.label}
-        className="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center justify-around border-t border-border bg-surface md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center justify-around border-t border-border bg-surface/95 backdrop-blur md:hidden"
       >
         {items.map(({ section, href, label, active }) => (
           <Link

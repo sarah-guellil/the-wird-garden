@@ -24,7 +24,6 @@ import { parseReview, REVIEW_STORAGE_KEY, reviewToday } from "@/lib/review";
 import { SURAHS } from "@/lib/surahs";
 import { useStored } from "@/lib/useStored";
 import { AyaFull } from "@/components/characters/AyaFull";
-import { GardenScene } from "@/components/garden/GardenScene";
 
 type Props = {
   t: Dictionary["today"];
@@ -155,8 +154,8 @@ export function Today({ t, units, varieties, locale }: Props) {
     <div className="flex flex-1 flex-col lg:min-h-0">
       <div className="flex-1 lg:min-h-0 lg:overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-6 pb-6">
-          {/* Saludo de Aya */}
-          <div className="flex items-center gap-4">
+          {/* Saludo de Aya (en una tarjeta, para que se lea sobre el cielo) */}
+          <div className="flex items-center gap-4 rounded-3xl bg-surface/85 p-3 backdrop-blur">
             <div className="shrink-0 overflow-hidden rounded-full bg-[#E8EFE6]">
               <AyaFull face height={54} />
             </div>
@@ -374,11 +373,6 @@ export function Today({ t, units, varieties, locale }: Props) {
             </div>
           </section>
         </div>
-      </div>
-
-      {/* El jardín, siempre abajo (más adelante mostrará lo que llevas de verdad) */}
-      <div className="shrink-0 opacity-90">
-        <GardenScene />
       </div>
     </div>
   );
