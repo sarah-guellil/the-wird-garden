@@ -240,7 +240,8 @@
     "greeting": {
       "morning": "Buenos días, {name}",
       "afternoon": "Buenas tardes, {name}",
-      "night": "Buenas noches, {name}"
+      "night": "Buenas noches, {name}",
+    "friday": "¡Jumu'a mubarak, {name}!"
     },
     "progress": "Llevas",
     "progressSub": "{done} de {total} aleyas",
@@ -252,10 +253,10 @@
     "streakStart": "Empieza hoy",
     "wird": "Tu wird de hoy",
     "wirdDone": "{done} de {total} hecho",
-    "memorize": "🌱 Memorizar",
+    "memorize": "Memorizar",
     "memorizeDone": "¡Ya te lo sabes todo!",
     "start": "Empezar",
-    "review": "💧 Repasar",
+    "review": "Repasar",
     "reviewNothing": "Hoy no toca repasar. Mañana repasarás lo de hoy.",
     "noPlan": {
       "title": "Todavía no tienes jardín",
@@ -267,7 +268,7 @@
     "more": "Memorizar más",
     "streakKeep": "¡Sigue así!",
     "evaluation": {
-      "title": "🌸 Evaluación · {done} de {total}",
+      "title": "Evaluación · {done} de {total}",
       "text": "Antes de memorizar nada nuevo, recita lo que ya sabes.",
       "start": "Empezar",
       "resume": "Seguir"
@@ -275,6 +276,12 @@
     "reviewLeft": "💧 Reciente · {recent}   🌿 Antiguo · {old}",
     "reviewDone": "✓ Hecho hoy. Mañana más.",
     "reviewAfterEvaluation": "Cuando termines la evaluación empezará tu repaso diario.",
+    "ayaTip": {
+      "evaluation": "Primero vamos a ver qué recuerdas de lo que ya sabes. ¡Con calma!",
+      "memorize": "Hoy te toca {amount} de {surah}. ¡Tú puedes!",
+      "review": "Lo nuevo ya está. Ahora, a regar lo que ya sabes.",
+      "done": "¡Hoy lo has hecho todo! Nos vemos mañana, in sha Allah."
+    },
     "reviewStart": "Repasar"
   },
   "profile": {
