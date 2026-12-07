@@ -69,24 +69,28 @@ export function LearnSession({
 
   if (!hydrated) {
     return (
-      <p className="flex flex-1 items-center justify-center py-20 text-ink-soft">
-        {t.loading}
-      </p>
+      <div className="flex flex-1 items-center justify-center py-20">
+        <p className="rounded-full bg-surface/80 px-5 py-2 text-ink-soft backdrop-blur">
+          {t.loading}
+        </p>
+      </div>
     );
   }
 
   // Si queda algo por evaluar, todavía no se memoriza nada nuevo
   if (plan && pendingParts(plan, evaluation).length > 0) {
     return (
-      <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center px-6 py-20 text-center">
-        <h1 className="font-display text-3xl">{t.evaluateFirst.title}</h1>
-        <p className="mt-3 text-ink-soft">{t.evaluateFirst.text}</p>
-        <Link
-          href={`/${locale}/evaluate`}
-          className="mt-6 rounded-2xl bg-rose-deep px-8 py-3 font-semibold text-surface"
-        >
-          {t.evaluateFirst.cta}
-        </Link>
+      <div className="flex flex-1 items-center justify-center px-6 py-10">
+        <div className="max-w-md rounded-3xl bg-surface/85 p-8 text-center shadow-sm backdrop-blur">
+          <h1 className="font-display text-3xl">{t.evaluateFirst.title}</h1>
+          <p className="mt-3 text-ink-soft">{t.evaluateFirst.text}</p>
+          <Link
+            href={`/${locale}/evaluate`}
+            className="mt-6 inline-block rounded-2xl bg-rose-deep px-8 py-3 font-semibold text-surface"
+          >
+            {t.evaluateFirst.cta}
+          </Link>
+        </div>
       </div>
     );
   }

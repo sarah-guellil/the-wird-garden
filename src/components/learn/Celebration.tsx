@@ -90,7 +90,7 @@ export function Celebration({
           <AyaFull height={340} />
         </div>
 
-        <div>
+        <div className="rounded-3xl bg-surface/85 p-6 shadow-sm backdrop-blur sm:p-8">
           <p className="text-sm font-semibold text-ink-soft">{t.eyebrow}</p>
           <h1 className="mt-1 font-display text-4xl leading-tight sm:text-5xl">
             {fill(t.title, { what: describe(keys) })}
