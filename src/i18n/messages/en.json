@@ -91,99 +91,84 @@
     "source": "Source on GitHub"
   },
   "onboarding": {
+    "exit": "Exit",
     "progress": "Step {current} of {total}",
     "back": "Back",
-    "next": "Next",
+    "next": "Continue",
+    "say": {
+      "welcome": "Assalamu alaikum! I'm Aya and I'll help you plant your garden. What's your name?",
+      "surahs": "Mark the surahs you can already recite comfortably. Each one will become a plant in your garden.",
+      "plan": "Choose how you'd like to memorize. Thirds of a page make it much more manageable.",
+      "done": "All set, {name}! Look what Yasmin left for you at the door.",
+      "doneEmpty": "All set, {name}! Your garden starts today."
+    },
     "welcome": {
-      "title": "Assalamu alaikum, I'm Aya",
-      "text": "I'll walk with you on your journey with the Quran. I'll ask you a few quick questions to prepare a plan made for you. You can change it anytime.",
-      "nameLabel": "What's your name?",
+      "eyebrow": "Welcome",
+      "title": "First, what's your name?",
+      "text": "That way I can call you by name and put it in your garden. It's only saved in your browser.",
       "namePlaceholder": "Your name"
     },
-    "known": {
-      "question": "Nice to meet you, {name}. Have you memorized any surahs yet?",
-      "options": {
-        "yes": "Yes, some",
-        "no": "Not yet"
-      }
-    },
     "surahs": {
-      "question": "Which ones? Mark them and we'll plant them in your garden.",
-      "shortcutAmma": "Juz' Amma (78–114)",
-      "shortcutTabarak": "Juz' Tabarak (67–77)",
-      "clear": "Clear all",
-      "typeLabel": "Know the numbers? Type them, for example: 1, 18, 78-114",
-      "typeAdd": "Add",
-      "selected": "{n} surahs marked",
-      "none": "Mark at least one."
+      "eyebrow": "Where you're starting",
+      "title": "Which surahs do you already know?",
+      "text": "Yasmin will give you seeds for each one.",
+      "textMore": " It doesn't have to be perfect: we'll review them later.",
+      "shortcutAmma": "Juz' Amma · 78–114",
+      "shortcutTabarak": "Juz' Tabarak · 67–77",
+      "clear": "Clear",
+      "hint": "Tap a surah to mark it.",
+      "detail": "{n} · {name}",
+      "countOf": "of 114 surahs"
     },
-    "review": {
-      "question": "Would you like to review the surahs you already know?",
-      "options": {
-        "yes": "Yes, add them to my review",
-        "no": "No, only new ones"
-      },
-      "hint": "Reviewing is watering: it keeps them from wilting."
-    },
-    "goal": {
-      "question": "What would you like to memorize?",
-      "options": {
-        "quran": "The whole Quran",
+    "plan": {
+      "eyebrow": "Your plan",
+      "title": "How would you like to memorize?",
+      "goal": "Goal",
+      "goals": {
+        "quran": "Whole Quran",
         "amma": "Juz' Amma",
-        "juz": "A specific juz'"
+        "juz": "One juz'"
       },
       "juzLabel": "Which juz'?",
       "juzOption": "Juz' {n}",
-      "hidden": "I won't suggest what you already know."
-    },
-    "direction": {
-      "question": "Where would you like to start?",
-      "options": {
+      "direction": "Start",
+      "directions": {
         "start": "From Al-Fatiha",
-        "end": "From the end (Juz' Amma)"
+        "end": "From the end"
       },
-      "hint": "Many people start from the end, because the surahs are shorter."
-    },
-    "method": {
-      "question": "How do you prefer to memorize?",
-      "options": {
-        "ayah": "By ayahs",
-        "third": "By thirds of a page",
-        "page": "By page"
+      "methods": {
+        "ayah": {
+          "name": "Ayahs",
+          "text": "One by one, at your pace"
+        },
+        "third": {
+          "name": "Thirds",
+          "text": "Each page in three parts"
+        },
+        "page": {
+          "name": "Page",
+          "text": "To go faster"
+        }
       },
-      "hint": "A page of the mushaf has 15 lines. A third is 5 lines."
+      "recommended": "The method",
+      "pace": "Each day",
+      "days": "Days a week",
+      "daysAll": "All",
+      "time": "It will take",
+      "timeValue": "≈ {from}–{to} min a day",
+      "bloom": "Will bloom on",
+      "estimate": "These are estimates: they depend on how long the ayahs are.",
+      "done": "You already know everything you could choose, ma sha Allah! Go back if you want to change the surahs."
     },
     "perDay": {
-      "question": "How much would you like to memorize each day?",
       "units": {
         "ayah": "{n} ayahs",
         "third": "{n} third|{n} thirds",
         "page": "{n} page|{n} pages"
-      },
-      "hints": {
-        "ayah": "Each ayah usually takes 3 to 5 minutes, depending on its length.",
-        "third": "A third usually takes 15 to 25 minutes.",
-        "page": "A page usually takes 45 to 90 minutes."
-      },
-      "review": "Leave some time for review too."
-    },
-    "days": {
-      "question": "How many days a week?",
-      "option": "{n} days",
-      "optionAll": "Every day"
-    },
-    "mode": {
-      "question": "How would you like me to help?",
-      "options": {
-        "guided": "Guide me day by day",
-        "free": "I'd rather go my own way"
-      },
-      "hints": {
-        "guided": "Each day I'll tell you what to memorize and what to review.",
-        "free": "You choose what to memorize. I'll remind you of your reviews."
       }
     },
     "summary": {
+      "eyebrow": "All set",
       "title": "Your garden is ready",
       "varieties": {
         "quran": "Whole Quran",
@@ -197,33 +182,35 @@
       },
       "packet": {
         "title": "{name}'s Seeds",
-        "variety": "Variety",
-        "instructions": "Sowing",
-        "sowing": "instructions",
-        "method": "Method",
-        "sow": "Sow",
-        "water": "Water",
-        "care": "Care",
-        "perDay": "{amount}/day",
+        "label": "Seeds",
         "days": "{n} days/wk",
         "modes": {
           "guided": "Guided",
           "free": "Your way"
-        },
-        "bloom": "Blooms ~",
-        "seeds": "For the surah you already know, Yasmin gives you {seeds} seeds.|For the {n} surahs you already know, Yasmin gives you {seeds} seeds.",
-        "flip": "Tap the packet to see the instructions"
+        }
       },
-      "done": "You already know what you chose! Go back and pick another goal.",
-      "enter": "Start your garden",
-      "enterHint": "Tap the garden gate to go in."
-    },
-    "labels": {
-      "method": "Method",
-      "pace": "Pace",
-      "mode": "Mode",
-      "paceValue": "{amount} · {days} days/week"
+      "yasmin": {
+        "role": "Yasmin · Garden boutique",
+        "seeds": "“For the surah you already know, here are your first {seeds} seeds. Drop by my boutique whenever you like.”|“For the {n} surahs you already know, here are your first {seeds} seeds. Drop by my boutique whenever you like.”",
+        "none": "“Every ayah you memorize earns you a seed. Drop by my boutique whenever you like.”"
+      },
+      "rows": {
+        "goal": "Goal",
+        "method": "Method",
+        "methodValue": "{method} · {amount} a day",
+        "bloom": "Will bloom on"
+      },
+      "enter": "Enter my garden"
     }
+  },
+  "flowers": {
+    "daisy": "Daisy",
+    "violet": "Violet",
+    "tulip": "Pink tulip",
+    "tulipMauve": "Lilac tulip",
+    "lavender": "Lavender",
+    "rose": "Rose",
+    "hydrangea": "Hydrangea"
   },
   "nav": {
     "label": "Main navigation",

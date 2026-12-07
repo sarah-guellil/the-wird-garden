@@ -47,6 +47,11 @@
   --border: #3d2e35;
 }
 
+/* ---------- Pantallas altas ---------- */
+/* "tall:" solo se aplica si la ventana mide más de 800 px de alto. Sirve para
+   quitar detalles en portátiles bajos, donde si no la tarjeta no cabría. */
+@custom-variant tall (@media (min-height: 801px));
+
 /* ---------- Tokens para Tailwind ---------- */
 /* Permiten usar clases como bg-rose, text-ink, border-border, font-quran */
 @theme inline {
@@ -194,83 +199,6 @@ body {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: garden-sway 3s ease-in-out infinite alternate;
-}
-
-/* ---------- Mariposa: revolotea sobre el jardín y bate las alas ----------
-   left y top son porcentajes del jardín, así la mariposa nunca sale de él */
-@keyframes butterfly-fly {
-  0% {
-    left: 6%;
-    top: 55%;
-    transform: rotate(-10deg);
-  }
-  15% {
-    left: 20%;
-    top: 25%;
-    transform: rotate(10deg);
-  }
-  30% {
-    left: 35%;
-    top: 60%;
-    transform: rotate(-5deg);
-  }
-  45% {
-    left: 52%;
-    top: 20%;
-    transform: rotate(15deg);
-  }
-  60% {
-    left: 68%;
-    top: 62%;
-    transform: rotate(-10deg);
-  }
-  75% {
-    left: 85%;
-    top: 22%;
-    transform: rotate(10deg);
-  }
-  88% {
-    left: 92%;
-    top: 55%;
-    transform: rotate(-5deg);
-  }
-  100% {
-    left: 6%;
-    top: 55%;
-    transform: rotate(-10deg);
-  }
-}
-
-/* Aleteo: las alas se estrechan y se abren muy rápido */
-@keyframes butterfly-flap {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0.3);
-  }
-}
-
-.butterfly {
-  /* Posición de partida: si la animación no corre, se queda posada aquí, dentro del jardín */
-  left: 6%;
-  top: 55%;
-  animation: butterfly-fly 40s ease-in-out infinite;
-}
-
-/* Cada ala se estrecha hacia el cuerpo (su lado derecho, que es donde se une) */
-.butterfly-wing {
-  transform-box: fill-box;
-  transform-origin: right center;
-  animation: butterfly-flap 0.18s ease-in-out infinite alternate;
-}
-
-/* Si el sistema pide "reducir movimiento", la mariposa se queda quieta (pero en el jardín) */
-@media (prefers-reduced-motion: reduce) {
-  .butterfly,
-  .butterfly-wing {
-    animation: none !important;
-  }
 }
 
 /* ---------- Valla del jardín: al pasar el ratón se abren las puertas ---------- */

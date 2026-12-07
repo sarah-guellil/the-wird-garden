@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AyaFull } from "@/components/characters/AyaFull";
-import { HeroScene, PLANTS } from "@/components/landing/HeroScene";
+import { PLANTS } from "@/components/garden/SeedlingPlant";
+import { HeroScene } from "@/components/landing/HeroScene";
 import {
   BlossomTree,
   Daisy,
