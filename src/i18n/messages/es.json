@@ -11,10 +11,7 @@
   "hero": {
     "titleStart": "Empieza con una semilla.",
     "titleEnd": "Termina con un jardín.",
-    "subtitle": "Memoriza el Corán a tu ritmo y con tu método. Cada sura que guardas en el corazón florece en tu jardín.",
-    "cta": "Empezar mi jardín",
-    "badgeTitle": "12 flores",
-    "badgeText": "ya florecen en tu jardín"
+    "cta": "Empezar mi jardín"
   },
   "steps": {
     "eyebrow": "Cómo funciona",
