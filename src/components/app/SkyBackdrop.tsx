@@ -17,7 +17,7 @@ import {
 // Se va activando página a página, a medida que se rediseñan: añade aquí el
 // nombre de la carpeta cuando una página ya esté lista para tener fondo.
 // Cuando estén todas, se quita la lista y el fondo va en todas.
-const PAGES_WITH_SKY = ["today"];
+const PAGES_WITH_SKY = ["today", "learn"];
 
 // El cielo se vuelve a mirar cada minuto, por si cambia de hora de oración
 // con la página abierta

@@ -7,6 +7,7 @@ import { ayahWords, buildSession, splitAyah } from "@/lib/session";
 import { SURAHS } from "@/lib/surahs";
 import { AyaFull } from "@/components/characters/AyaFull";
 import { AyahMarker } from "./AyahMarker";
+import { RepCounter } from "./RepCounter";
 
 // Pantalla de memorizar, aleya por aleya. La interfaz es fija: cabecera arriba,
 // el recuadro con la aleya en el centro y el "mando" abajo. Lo único que cambia
@@ -367,7 +368,7 @@ export function Memorize({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-4 pb-4 sm:px-6 lg:min-h-0 lg:overflow-y-auto">
       {/* Cabecera: dónde estás y, a la derecha, Aya con su mensaje */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 rounded-3xl bg-surface/80 px-4 py-2 backdrop-blur">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-ink-soft sm:text-sm">
             {info}
@@ -377,7 +378,7 @@ export function Memorize({
           </h1>
         </div>
         <div className="flex items-center gap-2.5">
-          <p className="hidden rounded-2xl rounded-tr-sm bg-surface px-4 py-2 font-display text-lg whitespace-nowrap shadow-sm sm:block">
+          <p className="hidden rounded-2xl rounded-tr-sm bg-rose-soft/70 px-4 py-2 font-display text-lg whitespace-nowrap sm:block">
             {bubble}
           </p>
           <span className="shrink-0 overflow-hidden rounded-full bg-[#e8efe6]">
@@ -386,7 +387,7 @@ export function Memorize({
         </div>
       </div>
       {/* En el móvil el mensaje de Aya va en su propia línea */}
-      <p className="-mt-1 font-display text-base text-ink-soft sm:hidden">
+      <p className="-mt-1 self-start rounded-full bg-surface/80 px-4 py-1 font-display text-base text-ink-soft backdrop-blur sm:hidden">
         {bubble}
       </p>
 
@@ -461,7 +462,7 @@ export function Memorize({
 
       {/* El mando: pasos a la izquierda, botón en el centro, dónde vas y vista a la derecha.
           Siempre en el mismo sitio, cambie lo que cambie. */}
-      <div className="grid shrink-0 grid-cols-1 items-center gap-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-5">
+      <div className="grid shrink-0 grid-cols-1 items-center gap-3 rounded-3xl bg-surface/80 p-3 backdrop-blur sm:grid-cols-[1fr_auto_1fr] sm:gap-5">
         <div className="order-2 flex justify-center gap-1.5 sm:order-none sm:justify-start">
           {unit.steps.map((s, i) => {
             const done = finished || i < stepIndex;
@@ -500,7 +501,7 @@ export function Memorize({
 
         {/* Centro: escuchar, el botón grande y las opciones del audio.
             En la vista Traducción, una nota en el mismo sitio. */}
-        <div className="order-1 flex items-center justify-center gap-3 sm:order-none">
+        <div className="order-1 flex w-full items-center justify-center gap-2 sm:order-none sm:w-auto sm:gap-3">
           {/* El reproductor del navegador, invisible: lo manejamos con los botones */}
           <audio
             ref={audioRef}
@@ -574,28 +575,16 @@ export function Memorize({
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={tap}
-                disabled={finished}
-                className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-full bg-rose-deep text-surface shadow-[0_10px_22px_rgba(173,92,118,.3)] transition-transform active:scale-95 disabled:bg-sage"
-              >
-                {finished ? (
-                  <span className="font-display text-4xl">✓</span>
-                ) : (
-                  <>
-                    <span className="font-display text-3xl leading-none">
-                      {reps} / {step.count}
-                    </span>
-                    <span className="mt-1 text-[11px]">
-                      {step.kind === "read" ? t.read.tap : t.memory.tap}
-                    </span>
-                  </>
-                )}
-              </button>
+              <RepCounter
+                reps={reps}
+                count={step.count}
+                finished={finished}
+                label={step.kind === "read" ? t.read.tap : t.memory.tap}
+                onTap={tap}
+              />
 
               <div className="flex flex-col items-center gap-1">
-                <div className="flex gap-1">
+                <div className="flex flex-col gap-1 sm:flex-row">
                   <button
                     type="button"
                     onClick={() => setLoop(!loop)}
@@ -618,7 +607,7 @@ export function Memorize({
                   </button>
                 </div>
                 {reciter && (
-                  <span className="max-w-32 truncate text-[11px] text-ink-soft">
+                  <span className="hidden max-w-32 truncate text-[11px] text-ink-soft sm:block">
                     {reciter}
                   </span>
                 )}

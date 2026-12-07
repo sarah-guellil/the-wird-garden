@@ -31,9 +31,11 @@ export default function LearnPage({
 async function Loading() {
   const t = await getDictionary();
   return (
-    <p className="flex flex-1 items-center justify-center py-20 text-ink-soft">
-      {t.learn.loading}
-    </p>
+    <div className="flex flex-1 items-center justify-center py-20">
+      <p className="rounded-full bg-surface/80 px-5 py-2 text-ink-soft backdrop-blur">
+        {t.learn.loading}
+      </p>
+    </div>
   );
 }
 
@@ -69,15 +71,17 @@ async function LearnContent({
 
   if (!data) {
     return (
-      <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center px-6 py-20 text-center">
-        <h1 className="font-display text-3xl">{t.learn.error.title}</h1>
-        <p className="mt-3 text-ink-soft">{t.learn.error.text}</p>
-        <Link
-          href={`/${locale}/today`}
-          className="mt-6 font-semibold text-rose-deep"
-        >
-          ← {t.learn.back}
-        </Link>
+      <div className="flex flex-1 items-center justify-center px-6 py-10">
+        <div className="max-w-md rounded-3xl bg-surface/85 p-8 text-center shadow-sm backdrop-blur">
+          <h1 className="font-display text-3xl">{t.learn.error.title}</h1>
+          <p className="mt-3 text-ink-soft">{t.learn.error.text}</p>
+          <Link
+            href={`/${locale}/today`}
+            className="mt-6 inline-block font-semibold text-rose-deep"
+          >
+            ← {t.learn.back}
+          </Link>
+        </div>
       </div>
     );
   }
