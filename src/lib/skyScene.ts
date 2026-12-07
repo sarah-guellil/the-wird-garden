@@ -12,15 +12,26 @@ import type { SkyPeriod } from "./sky";
 // uno tiene sus propias medidas, y sus identificadores terminan en el nombre del
 // formato para que no choquen cuando varios SVG conviven en la página.
 // La portada usa los mismos paisajes con el horizonte más abajo ("heroWide" y
-// "heroTall"), para dejar sitio al título.
+// "heroTall"), para dejar sitio al título. El cuestionario inicial también
+// tiene los suyos ("onboardingWide" y "onboardingTall"): en el móvil el
+// horizonte va arriba del todo porque la tarjeta ocupa casi toda la pantalla.
 
-export type SceneVariant = "wide" | "tall" | "heroWide" | "heroTall";
+export type SceneVariant =
+  | "wide"
+  | "tall"
+  | "heroWide"
+  | "heroTall"
+  | "onboardingWide"
+  | "onboardingTall";
 
 export const SCENE_SIZES = {
   wide: { w: 1440, h: 900, horizon: 316, mobile: false },
   tall: { w: 390, h: 844, horizon: 238, mobile: true },
   heroWide: { w: 1440, h: 900, horizon: 580, mobile: false },
   heroTall: { w: 390, h: 844, horizon: 530, mobile: true },
+  // 16:9, para que en pantallas de portátil y de escritorio se vea el cielo entero
+  onboardingWide: { w: 1440, h: 810, horizon: 378, mobile: false },
+  onboardingTall: { w: 390, h: 844, horizon: 190, mobile: true },
 } as const;
 const SIZES = SCENE_SIZES;
 
@@ -29,6 +40,8 @@ export const SCENE_VIEWBOX: Record<SceneVariant, string> = {
   tall: `0 0 ${SIZES.tall.w} ${SIZES.tall.h}`,
   heroWide: `0 0 ${SIZES.heroWide.w} ${SIZES.heroWide.h}`,
   heroTall: `0 0 ${SIZES.heroTall.w} ${SIZES.heroTall.h}`,
+  onboardingWide: `0 0 ${SIZES.onboardingWide.w} ${SIZES.onboardingWide.h}`,
+  onboardingTall: `0 0 ${SIZES.onboardingTall.w} ${SIZES.onboardingTall.h}`,
 };
 
 // Cada cielo: los tres colores del degradado (arriba, medio y horizonte), dónde
@@ -316,7 +329,13 @@ export function groundMarkup(variant: SceneVariant) {
 
 // ---------- Capa de delante: briznas grandes, tinte de la hora y luciérnagas ----------
 
-export function frontMarkup(variant: SceneVariant, period: SkyPeriod) {
+// Con part = "blades" solo salen las briznas, sin tinte ni luciérnagas: sirve para
+// ponerlas por encima de un personaje sin que el tinte lo coloree también.
+export function frontMarkup(
+  variant: SceneVariant,
+  period: SkyPeriod,
+  part: "all" | "blades" = "all",
+) {
   const { w, h, horizon: hz, mobile } = SIZES[variant];
   const style = STYLES[period];
   const rand = random(333);
@@ -334,6 +353,8 @@ export function frontMarkup(variant: SceneVariant, period: SkyPeriod) {
     const length = base * (0.6 + edge * 0.8);
     s += `<path d="M${r1(x)} ${h + 4}q${r1(rand() * 14 - 7)} ${r1(-length * 0.5)} ${r1(rand() * 20 - 10)} ${r1(-length)}" stroke="${colors[i % 3]}" stroke-width="${r1(2 + rand() * 2.4)}" fill="none" stroke-linecap="round"/>`;
   }
+
+  if (part === "blades") return s;
 
   // El tinte de la hora, por encima de todo
   if (style.tint) {

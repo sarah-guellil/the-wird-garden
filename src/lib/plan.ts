@@ -1,5 +1,5 @@
 // Lógica del plan de memorización (sin interfaz, fácil de probar).
-import { surahPages } from "./surahs";
+import { range, surahPages } from "./surahs";
 
 export type Goal = "quran" | "amma" | "juz";
 export type Direction = "start" | "end";
@@ -56,6 +56,20 @@ export const PER_DAY_OPTIONS: Record<Method, number[]> = {
   page: [1, 2],
 };
 
+// Cuánto suele llevar cada unidad, en minutos: [mínimo, máximo]. Son rangos
+// orientativos: una aleya larga lleva más que una corta.
+const MINUTES_PER_UNIT: Record<Method, [number, number]> = {
+  ayah: [3, 5],
+  third: [15, 25],
+  page: [45, 90],
+};
+
+// Lo que lleva cada día de memorización, como rango [mínimo, máximo] en minutos
+export const minutesPerDay = (plan: Plan): [number, number] => {
+  const [min, max] = MINUTES_PER_UNIT[plan.method];
+  return [min * plan.perDay, max * plan.perDay];
+};
+
 // Páginas que abarca cada objetivo, como intervalo [inicio, fin)
 export function goalRange(plan: Plan): [number, number] {
   if (plan.goal === "quran") return [1, 605];
@@ -95,3 +109,16 @@ export function estimateFinishDate(plan: Plan, from: Date): Date | null {
 
 // La dirección solo tiene sentido si el objetivo es el Corán completo
 export const needsDirection = (plan: Plan) => plan.goal === "quran";
+
+// Si el objetivo elegido ya se lo sabe entero (por ejemplo, Juz' Amma tras marcar
+// las suras 78-114), pasa a otro que no. Si ya se sabe todo, lo deja como está.
+export function fixGoal(plan: Plan): Plan {
+  if (!isGoalDone(plan, plan.goal)) return plan;
+  if (plan.goal === "juz") {
+    const free = range(1, 30).find((n) => !isGoalDone(plan, "juz", n));
+    if (free) return { ...plan, juz: free };
+  }
+  if (!isGoalDone(plan, "amma")) return { ...plan, goal: "amma" };
+  if (!isGoalDone(plan, "quran")) return { ...plan, goal: "quran" };
+  return plan;
+}
