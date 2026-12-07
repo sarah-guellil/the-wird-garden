@@ -120,16 +120,29 @@ export function Profile({ t, onboarding, locale }: Props) {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-6 pb-10">
-      <h1 className="font-display text-4xl">{t.title}</h1>
+      <h1 className="inline-block rounded-full bg-surface/85 px-6 py-1.5 font-display text-4xl shadow-sm backdrop-blur">
+        {t.title}
+      </h1>
 
       {/* Tu personaje: a la izquierda cómo queda, a la derecha las opciones */}
       <section className="mt-4 grid gap-5 md:grid-cols-[300px_1fr]">
-        <div className="relative flex h-80 items-end justify-center rounded-3xl bg-gradient-to-b from-rose-soft/60 to-sage/15 pb-3 md:h-[400px]">
+        <div className="relative flex h-80 items-end justify-center rounded-3xl bg-surface/80 pb-3 shadow-sm backdrop-blur md:h-[400px]">
           {plan && <p className="absolute inset-x-0 top-4 text-center font-display text-2xl">{plan.name}</p>}
-          <Avatar look={look} height={300} />
+          {/* Una alfombrita bajo sus pies */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-3 h-9 w-56 rounded-[50%] border-[3px] border-[#e2c9c0] bg-rose-soft shadow-[0_6px_14px_rgba(90,62,43,0.15)]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute bottom-[19px] h-5 w-40 rounded-[50%] border border-[#e2c9c0] bg-[#fbeef2]"
+          />
+          <div className="relative">
+            <Avatar look={look} height={300} />
+          </div>
         </div>
 
-        <div className="rounded-3xl border border-border bg-surface p-5">
+        <div className="rounded-3xl bg-surface/85 p-5 shadow-sm backdrop-blur">
           <h2 className="font-display text-2xl">{t.character}</h2>
 
           {/* Con hijab / Sin hijab */}
@@ -244,7 +257,7 @@ export function Profile({ t, onboarding, locale }: Props) {
 
       <div className="mt-5 grid gap-5 md:grid-cols-[1.5fr_1fr]">
         {/* Tu plan, con un sobre de semillas en miniatura */}
-        <section className="rounded-3xl border border-border bg-surface p-5">
+        <section className="rounded-3xl bg-surface/85 p-5 shadow-sm backdrop-blur">
           <h2 className="font-display text-2xl">{t.plan}</h2>
           {plan ? (
             <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -281,7 +294,7 @@ export function Profile({ t, onboarding, locale }: Props) {
         </section>
 
         {/* Invitación a crear cuenta (llegará con Supabase) */}
-        <section className="rounded-3xl border-2 border-dashed border-rose bg-gradient-to-br from-rose-soft/40 to-sage/10 p-5">
+        <section className="rounded-3xl border-2 border-dashed border-rose bg-surface/85 p-5 backdrop-blur">
           <h2 className="font-display text-2xl">{t.account.title}</h2>
           <p className="mt-1 text-sm text-ink-soft">{t.account.text}</p>
           <button
@@ -295,7 +308,7 @@ export function Profile({ t, onboarding, locale }: Props) {
       </div>
 
       {/* Ajustes */}
-      <section className="mt-5 rounded-3xl border border-border bg-surface px-5 py-2">
+      <section className="mt-5 rounded-3xl bg-surface/85 px-5 py-2 shadow-sm backdrop-blur">
         <div className="flex items-center justify-between border-b border-border py-3">
           <span>{t.settings.language}</span>
           <div className="flex items-center gap-1">

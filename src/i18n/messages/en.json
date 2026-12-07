@@ -455,7 +455,9 @@
     },
     "names": "Surah names",
     "latin": "Transliterated",
-    "arabic": "In Arabic"
+    "arabic": "In Arabic",
+    "garland": "Your 30 juz'",
+    "juzLabel": "Juz' {n}: {percent}%"
   },
   "evaluate": {
     "count": "Check-in · {n} of {total}",
