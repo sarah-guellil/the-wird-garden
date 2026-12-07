@@ -78,6 +78,21 @@ const JUZ_STARTS = [
 ];
 const TOTAL = FIRST_INDEX[113] + SURAHS[113].ayahs; // 6236
 
+// Cuánto sabes de cada uno de los 30 juz': una lista de 30 números de 0 a 1
+export function juzFractions(plan: Plan, progress: Progress): number[] {
+  const starts = [...JUZ_STARTS.map((key) => toIndex(...parseKey(key))), TOTAL];
+  const known = new Array<number>(30).fill(0);
+  let index = 0;
+  let juz = 0;
+  for (const s of SURAHS) {
+    for (let ayah = 1; ayah <= s.ayahs; ayah++, index++) {
+      while (juz < 29 && index >= starts[juz + 1]) juz++;
+      if (isKnown(plan, progress, `${s.number}:${ayah}`)) known[juz]++;
+    }
+  }
+  return known.map((count, i) => count / (starts[i + 1] - starts[i]));
+}
+
 // Las aleyas que abarca el objetivo del plan, como intervalo de índices [inicio, fin)
 function goalIndexes(plan: Plan): [number, number] {
   if (plan.goal === "quran") return [0, TOTAL];

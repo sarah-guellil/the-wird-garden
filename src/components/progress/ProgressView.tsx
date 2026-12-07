@@ -5,7 +5,12 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { PLAN_STORAGE_KEY, parsePlan } from "@/lib/plan";
-import { nextAyah, parseProgress, PROGRESS_STORAGE_KEY } from "@/lib/progress";
+import {
+  juzFractions,
+  nextAyah,
+  parseProgress,
+  PROGRESS_STORAGE_KEY,
+} from "@/lib/progress";
 import {
   FLOWER_STORAGE_KEY,
   knownAyahs,
@@ -22,6 +27,7 @@ import { EVALUATION_STORAGE_KEY, parseEvaluation } from "@/lib/evaluation";
 import { parseReview, REVIEW_STORAGE_KEY, unsureSurahs } from "@/lib/review";
 import { saveStored, useStored } from "@/lib/useStored";
 import { QuranFlower } from "./QuranFlower";
+import { JuzGarland } from "./JuzGarland";
 
 // Progreso: la flor del Corán y, al lado, cuántas suras sabes, qué estás memorizando
 // y la sura que hayas tocado. Debajo de la flor, la leyenda y los ajustes (color y nombres).
@@ -75,21 +81,29 @@ export function ProgressView({ t, locale }: Props) {
     [plan, progress, reviewSaved, evaluationSaved],
   );
 
+  // Cuánto sabes de cada juz'
+  const juz = useMemo(
+    () => (plan ? juzFractions(plan, progress) : []),
+    [plan, progress],
+  );
+
   if (!hydrated) {
     return <div className="flex-1" />;
   }
 
   if (!plan) {
     return (
-      <div className="mx-auto max-w-md px-6 pt-16 text-center">
-        <h1 className="font-display text-3xl">{t.noPlan.title}</h1>
-        <p className="mt-3 text-ink-soft">{t.noPlan.text}</p>
-        <Link
-          href={`/${locale}/start`}
-          className="mt-6 inline-block rounded-2xl bg-rose-deep px-8 py-3 font-semibold text-surface"
-        >
-          {t.noPlan.cta}
-        </Link>
+      <div className="flex flex-1 items-center justify-center px-6 py-10">
+        <div className="max-w-md rounded-3xl bg-surface/85 p-8 text-center shadow-sm backdrop-blur">
+          <h1 className="font-display text-3xl">{t.noPlan.title}</h1>
+          <p className="mt-3 text-ink-soft">{t.noPlan.text}</p>
+          <Link
+            href={`/${locale}/start`}
+            className="mt-6 inline-block rounded-2xl bg-rose-deep px-8 py-3 font-semibold text-surface"
+          >
+            {t.noPlan.cta}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -111,19 +125,19 @@ export function ProgressView({ t, locale }: Props) {
   const picked = selected ? SURAHS[selected - 1] : null;
   const pickedState = selected ? states[selected - 1] : null;
 
-  const card = "rounded-2xl border-[1.5px] border-border bg-surface p-4";
+  const card = "rounded-2xl bg-surface/85 p-4 shadow-sm backdrop-blur";
 
   return (
     <div className="flex flex-1 flex-col lg:min-h-0 lg:overflow-y-auto">
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 pb-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-y-3">
         {/* El título: en el móvil va arriba del todo; en el ordenador, a la derecha */}
-        <div className="lg:col-start-2">
+        <div className="rounded-2xl bg-surface/85 px-4 py-3 shadow-sm backdrop-blur lg:col-start-2">
           <p className="text-sm font-semibold text-ink-soft">{t.eyebrow}</p>
           <h1 className="font-display text-3xl leading-tight">{t.title}</h1>
         </div>
 
         {/* La flor, con la leyenda debajo (en el ordenador, a la izquierda y ocupando las dos filas) */}
-        <div className="flex flex-col items-center gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <div className="flex flex-col items-center gap-3 rounded-[2rem] bg-surface/80 p-4 shadow-sm backdrop-blur lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="w-full max-w-[640px]">
             <QuranFlower
               states={states}
@@ -141,13 +155,19 @@ export function ProgressView({ t, locale }: Props) {
               </span>
             ))}
           </div>
+          <JuzGarland
+            fractions={juz}
+            color={settings.color}
+            title={t.garland}
+            label={(n, percent) => fill(t.juzLabel, { n, percent })}
+          />
         </div>
 
         {/* Los datos y los ajustes */}
         <div className="flex flex-col gap-3 lg:col-start-2">
           {/* La sura que has tocado (o una pista para que toques una) */}
           {picked && pickedState ? (
-            <div className={`${card} border-rose`}>
+            <div className={`${card} ring-2 ring-rose`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-2xl leading-tight">

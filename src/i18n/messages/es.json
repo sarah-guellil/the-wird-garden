@@ -455,7 +455,9 @@
     },
     "names": "Nombres de las suras",
     "latin": "Transliterados",
-    "arabic": "En árabe"
+    "arabic": "En árabe",
+    "garland": "Tus 30 juz'",
+    "juzLabel": "Juz' {n}: {percent}%"
   },
   "evaluate": {
     "count": "Evaluación · {n} de {total}",
