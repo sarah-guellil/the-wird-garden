@@ -11,10 +11,7 @@
   "hero": {
     "titleStart": "Start with a seed.",
     "titleEnd": "End with a garden.",
-    "subtitle": "Memorize the Quran at your own pace, your own way. Every surah you keep in your heart blooms in your garden.",
-    "cta": "Start my garden",
-    "badgeTitle": "12 flowers",
-    "badgeText": "already blooming in your garden"
+    "cta": "Start my garden"
   },
   "steps": {
     "eyebrow": "How it works",

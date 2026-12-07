@@ -9,19 +9,26 @@ import type { SkyPeriod } from "./sky";
 // nada viene de fuera.
 //
 // Hay dos formatos: "wide" para pantallas anchas y "tall" para el móvil. Cada
-// uno tiene sus propias medidas, y sus identificadores terminan en -wide o -tall
-// para que no choquen cuando los dos SVG conviven en la página.
+// uno tiene sus propias medidas, y sus identificadores terminan en el nombre del
+// formato para que no choquen cuando varios SVG conviven en la página.
+// La portada usa los mismos paisajes con el horizonte más abajo ("heroWide" y
+// "heroTall"), para dejar sitio al título.
 
-export type SceneVariant = "wide" | "tall";
+export type SceneVariant = "wide" | "tall" | "heroWide" | "heroTall";
 
-const SIZES = {
+export const SCENE_SIZES = {
   wide: { w: 1440, h: 900, horizon: 316, mobile: false },
   tall: { w: 390, h: 844, horizon: 238, mobile: true },
+  heroWide: { w: 1440, h: 900, horizon: 580, mobile: false },
+  heroTall: { w: 390, h: 844, horizon: 530, mobile: true },
 } as const;
+const SIZES = SCENE_SIZES;
 
 export const SCENE_VIEWBOX: Record<SceneVariant, string> = {
   wide: `0 0 ${SIZES.wide.w} ${SIZES.wide.h}`,
   tall: `0 0 ${SIZES.tall.w} ${SIZES.tall.h}`,
+  heroWide: `0 0 ${SIZES.heroWide.w} ${SIZES.heroWide.h}`,
+  heroTall: `0 0 ${SIZES.heroTall.w} ${SIZES.heroTall.h}`,
 };
 
 // Cada cielo: los tres colores del degradado (arriba, medio y horizonte), dónde
@@ -212,14 +219,20 @@ export function skyMarkup(
 
   // Nubes: solo de día (de noche taparían las estrellas)
   if (!style.moon) {
-    const clouds: [number, number, number][] = [
-      [0.16, 0.2, 1],
-      [0.46, 0.14, 0.8],
-      [0.7, 0.27, 1.05],
-      [0.9, 0.12, 0.7],
-    ];
+    // En la portada van más abajo y a los lados, para no pisar el menú ni el título
+    const clouds: [number, number, number][] = variant.startsWith("hero")
+      ? [
+          [0.1, 0.52, 1],
+          [0.9, 0.44, 0.85],
+        ]
+      : [
+          [0.16, 0.2, 1],
+          [0.46, 0.14, 0.8],
+          [0.7, 0.27, 1.05],
+          [0.9, 0.12, 0.7],
+        ];
     for (const [fx, fy, k] of clouds) {
-      if (mobile && fx > 0.8) continue;
+      if (mobile && (fx > 0.8 || variant === "heroTall")) continue;
       const x = w * fx;
       const y = (mobile ? 130 : 190) * fy * 1.7 + 40;
       s +=
