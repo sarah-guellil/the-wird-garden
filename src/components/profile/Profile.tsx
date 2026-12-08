@@ -24,6 +24,7 @@ import {
 import { saveStored, useStored } from "@/lib/useStored";
 import { AccessoryShape, Avatar } from "@/components/characters/Avatar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { PrayerSettings } from "./PrayerSettings";
 import { localeNames } from "@/i18n/config";
 
 type Props = {
@@ -306,6 +307,9 @@ export function Profile({ t, onboarding, locale }: Props) {
           </button>
         </section>
       </div>
+
+      {/* Ciudad y método para las horas de oración (mueven el cielo) */}
+      <PrayerSettings t={t.prayer} locale={locale} />
 
       {/* Ajustes */}
       <section className="mt-5 rounded-3xl bg-surface/85 px-5 py-2 shadow-sm backdrop-blur">

@@ -7,7 +7,8 @@ import { useSyncExternalStore } from "react";
 
 const EVENT = "twg-storage";
 
-function subscribe(callback: () => void) {
+// Avisa cuando cambia cualquier valor guardado (para quien lea varios a la vez)
+export function subscribeStored(callback: () => void) {
   // "storage" avisa de cambios hechos en otra pestaña; EVENT, de los hechos en esta
   window.addEventListener("storage", callback);
   window.addEventListener(EVENT, callback);
@@ -28,7 +29,7 @@ function read(key: string) {
 // Devuelve el texto guardado (o null). Para objetos, usa JSON.parse sobre el resultado.
 export function useStored(key: string) {
   return useSyncExternalStore(
-    subscribe,
+    subscribeStored,
     () => read(key),
     () => null,
   );
