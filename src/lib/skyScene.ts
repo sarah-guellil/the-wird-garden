@@ -329,6 +329,13 @@ export function groundMarkup(variant: SceneVariant) {
 
 // ---------- Capa de delante: briznas grandes, tinte de la hora y luciérnagas ----------
 
+// El tinte de la hora (color y modo de mezcla), para quien dibuje cosas por su
+// cuenta encima del paisaje y quiera que "tomen" la misma luz.
+export function periodTint(period: SkyPeriod) {
+  const { tint, blend } = STYLES[period];
+  return tint ? { color: tint, blend } : null;
+}
+
 // Con part = "blades" solo salen las briznas, sin tinte ni luciérnagas: sirve para
 // ponerlas por encima de un personaje sin que el tinte lo coloree también.
 export function frontMarkup(

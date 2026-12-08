@@ -210,7 +210,8 @@
     "tulipMauve": "Tulipán lila",
     "lavender": "Lavanda",
     "rose": "Rosa",
-    "hydrangea": "Hortensia"
+    "hydrangea": "Hortensia",
+    "blossomTree": "Árbol en flor"
   },
   "nav": {
     "label": "Navegación principal",
@@ -219,7 +220,52 @@
     "progress": "Progreso",
     "profile": "Perfil"
   },
-  "comingSoon": "Esta parte del jardín todavía está creciendo. Muy pronto podrás verla.",
+  "myGarden": {
+    "title": "Tu jardín está floreciendo",
+    "titleEmpty": "Tu jardín espera su primera flor",
+    "textEmpty": "Cada aleya que memorizas te da una semilla. Con ellas, Yasmin te vende flores que se plantan solas aquí.",
+    "flowers": "{n} flor|{n} flores",
+    "species": "{n} especie|{n} especies",
+    "full": "El jardín está lleno",
+    "seeds": "{n} semilla|{n} semillas",
+    "toShop": "Boutique de Yasmin",
+    "stall": {
+      "label": "Entrar en la boutique de Yasmin",
+      "sign": "Boutique de Yasmin",
+      "card": "Semillas y flores",
+      "enter": "Toca para entrar"
+    }
+  },
+  "shop": {
+    "back": "Mi jardín",
+    "sign": "La boutique de Yasmin",
+    "packet": "Semillas",
+    "rowStarter": "Para empezar",
+    "rowGarden": "Para tu jardín",
+    "range": "{from}–{to} semillas",
+    "owned": "ya tienes {n}",
+    "balance": "Tienes",
+    "seeds": "{n} semilla|{n} semillas",
+    "nextGoal": "Te falta {n} para {name}|Te faltan {n} para {name}",
+    "allGood": "Hoy te llega para todo.",
+    "counter": "En el mostrador",
+    "pick": "Elige un sobre de la estantería para ver cuánto cuesta.",
+    "buy": "Comprar y plantar",
+    "poor": "Te falta {n} semilla|Te faltan {n} semillas",
+    "fullItem": "Ya no cabe más en tu jardín",
+    "done": "{name}: ya está en tu jardín.",
+    "seeGarden": "Ver mi jardín",
+    "say": {
+      "welcome": "¡Pasa, pasa! Elige un sobre y lo planto en tu jardín.",
+      "poor": "Aún no te llegan las semillas, pero cada aleya que memorizas suma una.",
+      "full": "Ahí ya no cabe nada más. ¡Qué jardín tan bonito!",
+      "bought": "¡Hecho! Ya está creciendo en tu jardín."
+    },
+    "board": {
+      "title": "Cómo ganar semillas",
+      "text": "1 semilla por cada aleya que memorizas. Cada sobre que compras se planta solo en tu jardín."
+    }
+  },
   "today": {
     "greeting": {
       "morning": "Buenos días, {name}",
@@ -379,6 +425,7 @@
       "bubble": "¡Qué bien lo has hecho!",
       "seeds": "+{n} semilla|+{n} semillas",
       "seedsTotal": "Ya tienes {n}. Gástalas en la boutique de Yasmin.",
+      "boutique": "Ir a la boutique de Yasmin",
       "streak": "Racha de {n} día|Racha de {n} días",
       "percent": "{n} % de tu objetivo",
       "finish": "Terminas el {date}",

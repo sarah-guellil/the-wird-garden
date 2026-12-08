@@ -201,49 +201,6 @@ body {
   animation: garden-sway 3s ease-in-out infinite alternate;
 }
 
-/* ---------- Valla del jardín: al pasar el ratón se abren las puertas ---------- */
-.garden-gate {
-  cursor: pointer;
-  pointer-events: auto;
-  outline: none;
-}
-
-.gate-door {
-  transform-box: fill-box;
-  transition: transform 0.5s ease;
-}
-
-.gate-door-left {
-  transform-origin: left center;
-}
-
-.gate-door-right {
-  transform-origin: right center;
-}
-
-.garden-gate:hover .gate-door,
-.garden-gate:focus-visible .gate-door {
-  transform: scaleX(0.25);
-}
-
-@keyframes gate-sign-bob {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-4px);
-  }
-}
-
-.gate-sign {
-  animation: gate-sign-bob 1.4s ease-in-out infinite alternate;
-}
-
-.garden-gate:hover .gate-sign-board,
-.garden-gate:focus-visible .gate-sign-board {
-  stroke: var(--rose-deep);
-}
-
 /* ---------- Sobre de semillas: aparece desde abajo al llegar al resumen ---------- */
 @keyframes packet-in {
   from {

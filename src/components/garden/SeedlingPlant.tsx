@@ -1,5 +1,6 @@
 import type { GardenKind, Seedling } from "@/lib/landingGarden";
-import { Daisy, Hydrangea, Lavender, Rose, Tulip, Violet } from "./plants";
+import type { ShopItem } from "@/lib/garden";
+import { BlossomTree, Daisy, Hydrangea, Lavender, Rose, Tulip, Violet } from "./plants";
 
 // Una planta del jardín en cualquier momento de su crecimiento: tierra con una
 // semilla, brote, capullo o flor. Se usa en la portada y en el cuestionario inicial.
@@ -12,6 +13,12 @@ export const PLANTS: Record<GardenKind, React.ReactNode> = {
   lavender: <Lavender />,
   rose: <Rose />,
   hydrangea: <Hydrangea />,
+};
+
+// Lo que se vende en la boutique: las mismas flores y el árbol en flor
+export const SHOP_PLANTS: Record<ShopItem, React.ReactNode> = {
+  ...PLANTS,
+  blossomTree: <BlossomTree />,
 };
 
 const STEM = "#6a8f6f";
