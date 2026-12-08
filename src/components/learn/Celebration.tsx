@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
+import { GARDEN_STORAGE_KEY, parseGarden, seedsLeft } from "@/lib/garden";
 import type { Method, Plan } from "@/lib/plan";
 import {
   finishDate,
@@ -13,6 +14,7 @@ import {
   type Progress,
 } from "@/lib/progress";
 import { SURAHS } from "@/lib/surahs";
+import { useStored } from "@/lib/useStored";
 import { AyaFull } from "@/components/characters/AyaFull";
 
 // Pantalla al terminar de memorizar: lo que has ganado y qué hacer ahora.
@@ -65,6 +67,8 @@ export function Celebration({
   const finish = finishDate(plan, progress, now);
   const next = nextAyah(plan, progress);
   const seeds = seedsFor(keys);
+  // Lo que te queda por gastar: lo ganado menos lo que ya has gastado en la boutique
+  const seedsToSpend = seedsLeft(progress, parseGarden(useStored(GARDEN_STORAGE_KEY)));
 
   const finishText = finish
     ? fill(t.finish, {
@@ -111,8 +115,14 @@ export function Celebration({
                 {fill(t.seeds, { n: seeds })}
               </p>
               <p className="text-sm text-ink-soft">
-                {fill(t.seedsTotal, { n: progress.seeds })}
+                {fill(t.seedsTotal, { n: seedsToSpend })}
               </p>
+              <Link
+                href={`/${locale}/garden/shop`}
+                className="mt-1 inline-block text-sm font-semibold text-rose-deep underline underline-offset-4"
+              >
+                {t.boutique} →
+              </Link>
             </div>
           </div>
 

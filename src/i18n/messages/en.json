@@ -210,7 +210,8 @@
     "tulipMauve": "Lilac tulip",
     "lavender": "Lavender",
     "rose": "Rose",
-    "hydrangea": "Hydrangea"
+    "hydrangea": "Hydrangea",
+    "blossomTree": "Blossom tree"
   },
   "nav": {
     "label": "Main navigation",
@@ -219,7 +220,52 @@
     "progress": "Progress",
     "profile": "Profile"
   },
-  "comingSoon": "This part of the garden is still growing. You'll see it very soon.",
+  "myGarden": {
+    "title": "Your garden is blooming",
+    "titleEmpty": "Your garden is waiting for its first flower",
+    "textEmpty": "Every ayah you memorize earns you a seed. Yasmin sells you flowers with them, and they plant themselves right here.",
+    "flowers": "{n} flower|{n} flowers",
+    "species": "{n} kind|{n} kinds",
+    "full": "The garden is full",
+    "seeds": "{n} seed|{n} seeds",
+    "toShop": "Yasmin's boutique",
+    "stall": {
+      "label": "Enter Yasmin's boutique",
+      "sign": "Yasmin's Boutique",
+      "card": "Seeds & flowers",
+      "enter": "Tap to enter"
+    }
+  },
+  "shop": {
+    "back": "My garden",
+    "sign": "Yasmin's Boutique",
+    "packet": "Seeds",
+    "rowStarter": "To start with",
+    "rowGarden": "For your garden",
+    "range": "{from}–{to} seeds",
+    "owned": "you have {n}",
+    "balance": "You have",
+    "seeds": "{n} seed|{n} seeds",
+    "nextGoal": "{n} more for {name}|{n} more for {name}",
+    "allGood": "You can afford anything today.",
+    "counter": "On the counter",
+    "pick": "Pick a packet from the shelf to see its price.",
+    "buy": "Buy and plant",
+    "poor": "You need {n} more seed|You need {n} more seeds",
+    "fullItem": "There's no more room for this in your garden",
+    "done": "{name}: it's in your garden now.",
+    "seeGarden": "See my garden",
+    "say": {
+      "welcome": "Come in, come in! Pick a packet and I'll plant it in your garden.",
+      "poor": "You don't have enough seeds yet, but every ayah you memorize adds one.",
+      "full": "There's no more room there. What a lovely garden!",
+      "bought": "Done! It's already growing in your garden."
+    },
+    "board": {
+      "title": "How to earn seeds",
+      "text": "1 seed for every ayah you memorize. Every packet you buy plants itself in your garden."
+    }
+  },
   "today": {
     "greeting": {
       "morning": "Good morning, {name}",
@@ -379,6 +425,7 @@
       "bubble": "You did so well!",
       "seeds": "+{n} seed|+{n} seeds",
       "seedsTotal": "You now have {n}. Spend them in Yasmin's boutique.",
+      "boutique": "Go to Yasmin's boutique",
       "streak": "{n}-day streak|{n}-day streak",
       "percent": "{n}% of your goal",
       "finish": "You'll finish on {date}",
