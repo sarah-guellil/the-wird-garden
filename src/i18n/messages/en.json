@@ -349,6 +349,52 @@
       "text": "Right now your garden only lives in this browser. Create an account so you never lose it and can see it on your phone.",
       "cta": "Create account"
     },
+    "prayer": {
+      "title": "Prayer times",
+      "intro": "The garden's sky follows the prayer times.",
+      "approx": "Right now it uses approximate times, the same all year. Pick your city to get the real ones.",
+      "search": "Search for your city",
+      "searchHint": "Type at least 3 letters.",
+      "searching": "Searching…",
+      "none": "We couldn't find that city. Try another name.",
+      "error": "We couldn't search. Check your connection and try again.",
+      "cancel": "Cancel",
+      "change": "Change city",
+      "remove": "Remove city",
+      "today": "Today in {city}",
+      "next": "Next",
+      "cannot": "We couldn't work out the times for this city. Try another city or another method.",
+      "times": {
+        "fajr": "Fajr",
+        "sunrise": "Sunrise",
+        "dhuhr": "Dhuhr",
+        "asr": "Asr",
+        "maghrib": "Maghrib",
+        "isha": "Isha"
+      },
+      "method": "Calculation method",
+      "methods": {
+        "MuslimWorldLeague": "Muslim World League",
+        "Egyptian": "Egyptian General Authority of Survey",
+        "Karachi": "Univ. of Islamic Sciences, Karachi",
+        "UmmAlQura": "Umm al-Qura (Makkah)",
+        "Dubai": "Dubai",
+        "MoonsightingCommittee": "Moonsighting Committee",
+        "NorthAmerica": "North America (ISNA)",
+        "Kuwait": "Kuwait",
+        "Qatar": "Qatar",
+        "Singapore": "Singapore",
+        "Tehran": "Tehran (Univ. of Tehran)",
+        "Turkey": "Turkey (Diyanet)"
+      },
+      "asr": "Asr",
+      "asrOptions": {
+        "standard": "Shadow ×1",
+        "hanafi": "Shadow ×2 (Hanafi)"
+      },
+      "disclaimer": "These times are calculated: if your mosque publishes different ones, follow theirs.",
+      "privacy": "Your city is saved only in this browser. When you search, what you type is sent to Open-Meteo, and nothing else."
+    },
     "soon": "Coming soon",
     "settings": {
       "language": "Language",

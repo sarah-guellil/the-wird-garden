@@ -124,6 +124,10 @@ Every pull request runs lint and build automatically before it can be merged.
 
 The Quran text and recitations will be streamed from public sources with clear terms of use. No audio files are hosted in this repository. The exact sources and their licenses will be listed here once they are integrated.
 
+## Prayer times
+
+The sky in the app follows the prayer times. They are calculated in the browser with [adhan](https://github.com/batoulapps/adhan-js) (MIT), using the city and calculation method the user picks in the profile. To find a city, the text the user types is sent to the [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api), which uses [GeoNames](https://www.geonames.org/) data (CC BY 4.0). The chosen city is saved only in the user's browser. Without a city, the app uses fixed approximate times.
+
 ## Authors
 
 Made with care by [Sarah Guellil](https://github.com/sarah-guellil).

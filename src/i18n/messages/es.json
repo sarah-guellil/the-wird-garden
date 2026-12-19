@@ -349,6 +349,52 @@
       "text": "Ahora tu jardín solo vive en este navegador. Crea una cuenta para no perderlo y verlo en el móvil.",
       "cta": "Crear cuenta"
     },
+    "prayer": {
+      "title": "Horas de oración",
+      "intro": "El cielo del jardín sigue las horas de oración.",
+      "approx": "Ahora usa horas aproximadas, iguales todo el año. Elige tu ciudad para tener las reales.",
+      "search": "Busca tu ciudad",
+      "searchHint": "Escribe al menos 3 letras.",
+      "searching": "Buscando…",
+      "none": "No encontramos esa ciudad. Prueba con otro nombre.",
+      "error": "No hemos podido buscar. Revisa tu conexión y prueba otra vez.",
+      "cancel": "Cancelar",
+      "change": "Cambiar ciudad",
+      "remove": "Quitar ciudad",
+      "today": "Hoy en {city}",
+      "next": "Siguiente",
+      "cannot": "No hemos podido calcular las horas de esta ciudad. Prueba con otra o con otro método.",
+      "times": {
+        "fajr": "Fajr",
+        "sunrise": "Amanecer",
+        "dhuhr": "Dhuhr",
+        "asr": "Asr",
+        "maghrib": "Maghrib",
+        "isha": "Isha"
+      },
+      "method": "Método de cálculo",
+      "methods": {
+        "MuslimWorldLeague": "Liga Mundial Musulmana",
+        "Egyptian": "Autoridad Egipcia de Topografía",
+        "Karachi": "Univ. de Ciencias Islámicas de Karachi",
+        "UmmAlQura": "Umm al-Qura (La Meca)",
+        "Dubai": "Dubái",
+        "MoonsightingCommittee": "Comité de Avistamiento de la Luna",
+        "NorthAmerica": "Norteamérica (ISNA)",
+        "Kuwait": "Kuwait",
+        "Qatar": "Catar",
+        "Singapore": "Singapur",
+        "Tehran": "Teherán (Univ. de Teherán)",
+        "Turkey": "Turquía (Diyanet)"
+      },
+      "asr": "Asr",
+      "asrOptions": {
+        "standard": "Sombra ×1",
+        "hanafi": "Sombra ×2 (hanafí)"
+      },
+      "disclaimer": "Son horas calculadas: si tu mezquita publica otras, guíate por las suyas.",
+      "privacy": "Tu ciudad se guarda solo en este navegador. Al buscar, lo que escribes se envía a Open-Meteo, y nada más."
+    },
     "soon": "Muy pronto",
     "settings": {
       "language": "Idioma",
