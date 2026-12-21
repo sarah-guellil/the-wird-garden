@@ -221,9 +221,6 @@
     "profile": "Profile"
   },
   "myGarden": {
-    "title": "Your garden is blooming",
-    "titleEmpty": "Your garden is waiting for its first flower",
-    "textEmpty": "Every ayah you memorize earns you a seed. Yasmin sells you flowers with them, and they plant themselves right here.",
     "flowers": "{n} flower|{n} flowers",
     "species": "{n} kind|{n} kinds",
     "full": "The garden is full",
@@ -234,6 +231,23 @@
       "sign": "Yasmin's Boutique",
       "card": "Seeds & flowers",
       "enter": "Tap to enter"
+    },
+    "goTo": "Go to {name}",
+    "zones": {
+      "meadow": {
+        "name": "Meadow",
+        "title": "Your garden is blooming",
+        "titleEmpty": "Your garden is waiting for its first flower",
+        "textEmpty": "Every ayah you memorize earns you a seed. Yasmin sells you flowers with them, and they plant themselves right here.",
+        "inline": "the meadow"
+      },
+      "courtyard": {
+        "name": "Fountain courtyard",
+        "title": "The courtyard is blooming",
+        "titleEmpty": "A brand-new courtyard",
+        "textEmpty": "No flowers here yet. In Yasmin's boutique you choose where to plant what you buy: the meadow or this courtyard.",
+        "inline": "the fountain courtyard"
+      }
     }
   },
   "shop": {
@@ -253,8 +267,7 @@
     "buy": "Buy and plant",
     "poor": "You need {n} more seed|You need {n} more seeds",
     "fullItem": "There's no more room for this in your garden",
-    "done": "{name}: it's in your garden now.",
-    "seeGarden": "See my garden",
+    "done": "{name}: it's in {zone} now.",
     "say": {
       "welcome": "Come in, come in! Pick a packet and I'll plant it in your garden.",
       "poor": "You don't have enough seeds yet, but every ayah you memorize adds one.",
@@ -264,14 +277,16 @@
     "board": {
       "title": "How to earn seeds",
       "text": "1 seed for every ayah you memorize, or already knew and recite in the check-in. Every packet you buy plants itself in your garden."
-    }
+    },
+    "plantIn": "Plant in",
+    "seeZone": "See {zone}"
   },
   "today": {
     "greeting": {
       "morning": "Good morning, {name}",
       "afternoon": "Good afternoon, {name}",
       "night": "Good evening, {name}",
-    "friday": "Jumu'ah mubarak, {name}!"
+      "friday": "Jumu'ah mubarak, {name}!"
     },
     "progress": "You've done",
     "progressSub": "{done} of {total} ayahs",

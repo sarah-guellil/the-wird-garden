@@ -15,7 +15,10 @@ import {
   parseGarden,
   priceOf,
   seedsLeft,
+  ZONES,
+  zonePath,
   type ShopItem,
+  type Zone,
 } from "@/lib/garden";
 import { PROGRESS_STORAGE_KEY, parseProgress } from "@/lib/progress";
 import { saveStored, useStored } from "@/lib/useStored";
@@ -58,21 +61,26 @@ const SPEED = 30;
 export function Shop({
   t,
   names,
+  zones,
   locale,
 }: {
   t: Dictionary["shop"];
   names: Dictionary["flowers"];
+  zones: Dictionary["myGarden"]["zones"];
   locale: string;
 }) {
   const garden = parseGarden(useStored(GARDEN_STORAGE_KEY));
   const progress = parseProgress(useStored(PROGRESS_STORAGE_KEY));
   const hydrated = useHydrated();
   const [selected, setSelected] = useState<ShopItem | null>(null);
-  const [bought, setBought] = useState<ShopItem | null>(null);
+  const [bought, setBought] = useState<{ item: ShopItem; zone: Zone } | null>(null);
+  // Dónde se planta: la zona que elijas aquí o, si no eliges, la última que visitaste
+  const [chosenZone, setChosenZone] = useState<Zone | null>(null);
+  const zone = chosenZone ?? garden.zone;
   const counterCard = useRef<HTMLDivElement>(null);
 
   const seeds = seedsLeft(progress, garden);
-  const statusOf = (item: ShopItem) => checkBuy(garden, item, seeds);
+  const statusOf = (item: ShopItem) => checkBuy(garden, zone, item, seeds);
   const status = selected ? statusOf(selected) : null;
 
   // El siguiente sobre que todavía no te llega (el más barato)
@@ -93,8 +101,8 @@ export function Shop({
 
   function purchase() {
     if (!selected || status !== "ok") return;
-    saveStored(GARDEN_STORAGE_KEY, buy(garden, selected));
-    setBought(selected);
+    saveStored(GARDEN_STORAGE_KEY, buy(garden, zone, selected));
+    setBought({ item: selected, zone });
     setSelected(null);
   }
 
@@ -190,7 +198,7 @@ export function Shop({
           </h1>
           {/* Volver y semillas: sobre el toldo en ordenador, debajo en el móvil */}
           <div className="flex items-center justify-between px-4 pt-3 md:absolute md:inset-x-9 md:top-3.5 md:p-0">
-            <Link href={`/${locale}/garden`} className={chip}>
+            <Link href={zonePath(locale, garden.zone)} className={chip}>
               ← {t.back}
             </Link>
             <p className={chip}>
@@ -238,13 +246,13 @@ export function Shop({
                 {bought ? (
                   <>
                     <p className="mt-1.5 font-display text-xl leading-tight">
-                      {fill(t.done, { name: names[bought] })}
+                      {fill(t.done, { name: names[bought.item], zone: zones[bought.zone].inline })}
                     </p>
                     <Link
-                      href={`/${locale}/garden`}
+                      href={zonePath(locale, bought.zone)}
                       className="mt-3 block rounded-xl bg-[#ad5c76] px-4 py-2.5 text-center text-sm font-bold text-white shadow"
                     >
-                      {t.seeGarden} →
+                      {fill(t.seeZone, { zone: zones[bought.zone].inline })} →
                     </Link>
                   </>
                 ) : selected && status ? (
@@ -264,11 +272,35 @@ export function Shop({
                         </p>
                       </div>
                     </div>
+                    {/* Dónde plantarlo */}
+                    <div className="mt-3">
+                      <p className="text-xs font-bold text-[#7a6670]">{t.plantIn}</p>
+                      <div
+                        role="radiogroup"
+                        aria-label={t.plantIn}
+                        className="mt-1 flex flex-wrap gap-1 rounded-xl bg-[#f3e6d6] p-1"
+                      >
+                        {ZONES.map((option) => (
+                          <button
+                            key={option}
+                            type="button"
+                            role="radio"
+                            aria-checked={zone === option}
+                            onClick={() => setChosenZone(option)}
+                            className={`flex-1 cursor-pointer rounded-lg px-2 py-1.5 text-xs font-bold whitespace-nowrap ${
+                              zone === option ? "bg-white text-[#ad5c76] shadow-sm" : "text-[#7a6670]"
+                            }`}
+                          >
+                            {zones[option].name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <button
                       type="button"
                       onClick={purchase}
                       disabled={status !== "ok"}
-                      className="mt-3 w-full cursor-pointer rounded-xl bg-[#ad5c76] px-4 py-2.5 text-sm font-bold text-white shadow disabled:cursor-not-allowed disabled:bg-[#e4d9d2] disabled:text-[#7a6670] disabled:shadow-none"
+                      className="mt-2 w-full cursor-pointer rounded-xl bg-[#ad5c76] px-4 py-2.5 text-sm font-bold text-white shadow disabled:cursor-not-allowed disabled:bg-[#e4d9d2] disabled:text-[#7a6670] disabled:shadow-none"
                     >
                       {status === "ok"
                         ? t.buy
