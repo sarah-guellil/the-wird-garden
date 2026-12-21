@@ -6,7 +6,7 @@
 
 <p align="center">
   <em>Start with a seed. End with a garden.</em><br />
-  A gentle web app to memorize the Quran at your own pace, where every surah you learn blooms in your garden.
+  A gentle web app to memorize the Quran at your own pace, where every ayah you memorize earns seeds for your garden.
 </p>
 
 <p align="center">
@@ -34,19 +34,25 @@ The app is designed mainly for women, with a soft, floral identity and two chara
 ### Available now
 
 - 🌱 **Personalized onboarding** – Aya asks a few questions (surahs you already know, goal, method, pace, days per week) and builds your plan.
-- 📅 **Estimated finish date** – calculated from your goal and pace, minus what you already know.
-- 🌷 **A garden that grows** – it blooms as you answer, and your plan is handed to you as a seed packet.
+- 📖 **Memorization screen** – Quran text ayah by ayah, with transliteration, translation (Spanish or English) and ayah-by-ayah audio.
+- 🔁 **6-4-4-6 method** – 6 times reading, 4 from memory, 4 reading and 6 from memory for each ayah, with a repetition counter.
+- 🧭 **Several plans** – by ayah, by third of a page (up to two a day) or by full page, with an estimated finish date that moves with your real progress.
+- ✅ **Starting evaluation** – if you already know some surahs, you recite them first and say how it went, so you start from where you really are.
+- 💧 **Daily review** – first you memorize what is new, then you review what you already know.
+- 📊 **Progress** – percentage of your goal, the 30 juz' and a streak of days.
+- 🌷 **Your garden** – every memorized ayah gives you a seed. Yasmin sells you flowers in her boutique and they are planted in your garden.
+- 🌙 **A sky that follows the prayer times** – the background changes from Fajr to Isha, with the real phase of the moon at night.
 - 🌍 **Bilingual** – Spanish and English, with more languages planned.
 - 📱 **Responsive** – designed for desktop and mobile.
 
+Your progress is saved only in your browser for now.
+
 ### On the roadmap
 
-- [ ] Memorization screen: Quran text, ayah-by-ayah audio and a repetition counter
-- [ ] Several methods: by ayah, by third of a page, by half page or by full page
-- [ ] Accounts and progress tracking per surah, juz' and overall
-- [ ] Spaced-repetition review ("reviewing is watering")
-- [ ] The real garden: every memorized surah becomes a plant
-- [ ] Streaks and daily reminders
+- [ ] More garden areas (fountain courtyard, Quran orchard, lotus pond, cherry blossom hill) and a garden map
+- [ ] Accounts, to keep your garden on every device
+- [ ] Daily reminders
+- [ ] Choose your reciter
 - [ ] Installable app (PWA)
 
 ## Screenshots
@@ -82,6 +88,13 @@ cd the-wird-garden
 # Install dependencies
 npm install
 
+# Create your local settings file
+cp .env.example .env.local
+```
+
+The Quran text, translations and audio come from the Quran Foundation API, which needs your own credentials. Request them for free at [Quran Foundation for developers](https://api-docs.quran.foundation/) and put them in `.env.local`. This file is ignored by Git: **never commit your keys**.
+
+```bash
 # Start the development server
 npm run dev
 ```
@@ -102,13 +115,10 @@ src/
 ├── app/[lang]/          # Pages, one version per language (es, en)
 │   ├── page.tsx         # Home page
 │   ├── start/           # Onboarding
-│   └── garden/          # The user's garden (coming soon)
-├── components/
-│   ├── characters/      # Aya and Yasmin
-│   ├── garden/          # Garden scene, plants, butterfly
-│   └── onboarding/      # Onboarding flow and seed packet
+│   └── (app)/           # Today, learn, evaluate, review, progress, garden, profile
+├── components/          # One folder per screen, plus the characters (Aya, Yasmin)
 ├── i18n/                # Language config and dictionaries (es.json, en.json)
-├── lib/                 # Plan logic and surah data
+├── lib/                 # Logic without UI: plan, progress, review, garden, sky, Quran API
 └── proxy.ts             # Redirects each visitor to their language
 ```
 
@@ -122,7 +132,12 @@ Every pull request runs lint and build automatically before it can be merged.
 
 ## Quran text and audio
 
-The Quran text and recitations will be streamed from public sources with clear terms of use. No audio files are hosted in this repository. The exact sources and their licenses will be listed here once they are integrated.
+No Quran text or audio files are stored in this repository. Everything is requested from the server while the app runs.
+
+- **Text, translations, transliteration and audio:** [Quran Foundation API](https://api-docs.quran.foundation/) (Quran.com). Responses are cached for a few days at most, as the terms require.
+- **Translations:** Spanish by Muhammad Isa García and English by Saheeh International, as published by Quran Foundation.
+- **Recitation:** Mahmoud Khalil Al-Husary, teaching style (*muallim*), with Mishary Rashid Alafasy as a fallback.
+- **Mushaf page data:** [quran-meta](https://github.com/quran-center/quran-meta) (MIT), to know which ayahs are on each of the 604 pages of the Madinah mushaf.
 
 ## Prayer times
 
