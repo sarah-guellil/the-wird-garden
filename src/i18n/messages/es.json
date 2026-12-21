@@ -221,9 +221,6 @@
     "profile": "Perfil"
   },
   "myGarden": {
-    "title": "Tu jardín está floreciendo",
-    "titleEmpty": "Tu jardín espera su primera flor",
-    "textEmpty": "Cada aleya que memorizas te da una semilla. Con ellas, Yasmin te vende flores que se plantan solas aquí.",
     "flowers": "{n} flor|{n} flores",
     "species": "{n} especie|{n} especies",
     "full": "El jardín está lleno",
@@ -234,6 +231,23 @@
       "sign": "Boutique de Yasmin",
       "card": "Semillas y flores",
       "enter": "Toca para entrar"
+    },
+    "goTo": "Ir a {name}",
+    "zones": {
+      "meadow": {
+        "name": "Prado",
+        "title": "Tu jardín está floreciendo",
+        "titleEmpty": "Tu jardín espera su primera flor",
+        "textEmpty": "Cada aleya que memorizas te da una semilla. Con ellas, Yasmin te vende flores que se plantan solas aquí.",
+        "inline": "el prado"
+      },
+      "courtyard": {
+        "name": "Patio de la fuente",
+        "title": "El patio florece",
+        "titleEmpty": "Un patio por estrenar",
+        "textEmpty": "Aquí aún no hay flores. En la boutique de Yasmin eliges dónde plantar lo que compras: el prado o este patio.",
+        "inline": "el patio de la fuente"
+      }
     }
   },
   "shop": {
@@ -253,8 +267,7 @@
     "buy": "Comprar y plantar",
     "poor": "Te falta {n} semilla|Te faltan {n} semillas",
     "fullItem": "Ya no cabe más en tu jardín",
-    "done": "{name}: ya está en tu jardín.",
-    "seeGarden": "Ver mi jardín",
+    "done": "{name}: ya está en {zone}.",
     "say": {
       "welcome": "¡Pasa, pasa! Elige un sobre y lo planto en tu jardín.",
       "poor": "Aún no te llegan las semillas, pero cada aleya que memorizas suma una.",
@@ -264,14 +277,16 @@
     "board": {
       "title": "Cómo ganar semillas",
       "text": "1 semilla por cada aleya que memorizas, o que ya sabías y recitas en la evaluación. Cada sobre que compras se planta solo en tu jardín."
-    }
+    },
+    "plantIn": "Plantar en",
+    "seeZone": "Ver {zone}"
   },
   "today": {
     "greeting": {
       "morning": "Buenos días, {name}",
       "afternoon": "Buenas tardes, {name}",
       "night": "Buenas noches, {name}",
-    "friday": "¡Jumu'a mubarak, {name}!"
+      "friday": "¡Jumu'a mubarak, {name}!"
     },
     "progress": "Llevas",
     "progressSub": "{done} de {total} aleyas",

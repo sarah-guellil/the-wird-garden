@@ -201,6 +201,19 @@ body {
   animation: garden-sway 3s ease-in-out infinite alternate;
 }
 
+/* ---------- Patio: el agua de la fuente corre ---------- */
+@keyframes fountain-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.fountain-flow {
+  stroke-dasharray: 10 6;
+  opacity: 0.85;
+  animation: fountain-flow 1.1s linear infinite;
+}
+
 /* ---------- Sobre de semillas: aparece desde abajo al llegar al resumen ---------- */
 @keyframes packet-in {
   from {

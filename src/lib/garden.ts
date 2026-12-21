@@ -17,9 +17,18 @@ export const GARDEN_STORAGE_KEY = "twg-garden";
 // Las flores del cuestionario más el árbol en flor
 export type ShopItem = GardenKind | "blossomTree";
 
+// Las zonas del jardín. El prado es el de siempre, con el puesto de Yasmin.
+// El patio de la fuente está abierto desde el principio.
+// (Huerto, estanque y colina llegarán más adelante, con sus desbloqueos.)
+export const ZONES = ["meadow", "courtyard"] as const;
+export type Zone = (typeof ZONES)[number];
+
 export type Garden = {
-  planted: ShopItem[];
+  // Lo plantado en cada zona, en el orden en que se compró
+  beds: Record<Zone, ShopItem[]>;
   spent: number;
+  // La última zona visitada: ahí se planta por defecto lo que compras
+  zone: Zone;
 };
 
 // Orden de la estantería (de menos a más caro) y precio en semillas
@@ -36,56 +45,82 @@ export const CATALOG: { item: ShopItem; price: number }[] = [
 
 export const priceOf = (item: ShopItem) => CATALOG.find((entry) => entry.item === item)?.price ?? 0;
 
-// Lo que cabe en el jardín
+// Lo que cabe en cada zona
 export const MAX_FLOWERS = 45;
 export const MAX_TREES = 3;
 
-const EMPTY: Garden = { planted: [], spent: 0 };
+const emptyBeds = (): Record<Zone, ShopItem[]> => ({ meadow: [], courtyard: [] });
+const EMPTY: Garden = { beds: emptyBeds(), spent: 0, zone: "meadow" };
+
+const isZone = (value: unknown): value is Zone => ZONES.includes(value as Zone);
 
 export function parseGarden(saved: string | null): Garden {
   if (!saved) return EMPTY;
   try {
     const data = JSON.parse(saved);
     const known = new Set<string>(CATALOG.map((entry) => entry.item));
-    const planted = Array.isArray(data.planted)
-      ? (data.planted.filter(
-          (item: unknown) => typeof item === "string" && known.has(item),
-        ) as ShopItem[])
-      : [];
+    const clean = (list: unknown): ShopItem[] =>
+      Array.isArray(list)
+        ? (list.filter((item) => typeof item === "string" && known.has(item)) as ShopItem[])
+        : [];
+    const beds = emptyBeds();
+    ZONES.forEach((zone) => (beds[zone] = clean(data.beds?.[zone])));
+    // Los jardines guardados antes de las zonas tenían una sola lista: va al prado
+    if (Array.isArray(data.planted)) beds.meadow = [...clean(data.planted), ...beds.meadow];
     const spent = typeof data.spent === "number" && data.spent > 0 ? data.spent : 0;
-    return { planted, spent };
+    return { beds, spent, zone: isZone(data.zone) ? data.zone : "meadow" };
   } catch {
     return EMPTY;
   }
 }
 
+// Todo lo plantado, en todas las zonas
+export const allPlanted = (garden: Garden) => ZONES.flatMap((zone) => garden.beds[zone]);
+
 // Semillas que te quedan por gastar
 export const seedsLeft = (progress: Progress, garden: Garden) =>
   Math.max(0, progress.seeds - garden.spent);
 
-export const treesIn = (garden: Garden) =>
-  garden.planted.filter((item) => item === "blossomTree").length;
-export const flowersIn = (garden: Garden) => garden.planted.length - treesIn(garden);
+export const treesIn = (garden: Garden, zone: Zone) =>
+  garden.beds[zone].filter((item) => item === "blossomTree").length;
+export const flowersIn = (garden: Garden, zone: Zone) =>
+  garden.beds[zone].length - treesIn(garden, zone);
 
-// Cuántas hay de cada una (para el "×2" del sobre)
+// Cuántas hay de cada una en todo el jardín (para el "×2" del sobre)
 export const countOf = (garden: Garden, item: ShopItem) =>
-  garden.planted.filter((planted) => planted === item).length;
+  allPlanted(garden).filter((planted) => planted === item).length;
 
-// Cuántas especies distintas hay plantadas
-export const speciesIn = (garden: Garden) => new Set(garden.planted).size;
+// Cuántas especies distintas hay plantadas en una zona
+export const speciesIn = (garden: Garden, zone: Zone) => new Set(garden.beds[zone]).size;
 
-// ¿Se puede comprar? "ok", "poor" (faltan semillas) o "full" (no cabe más)
-export function checkBuy(garden: Garden, item: ShopItem, seeds: number): "ok" | "poor" | "full" {
+// ¿Se puede comprar para esta zona? "ok", "poor" (faltan semillas) o "full" (no cabe más)
+export function checkBuy(
+  garden: Garden,
+  zone: Zone,
+  item: ShopItem,
+  seeds: number,
+): "ok" | "poor" | "full" {
   const full =
-    item === "blossomTree" ? treesIn(garden) >= MAX_TREES : flowersIn(garden) >= MAX_FLOWERS;
+    item === "blossomTree"
+      ? treesIn(garden, zone) >= MAX_TREES
+      : flowersIn(garden, zone) >= MAX_FLOWERS;
   if (full) return "full";
   return seeds >= priceOf(item) ? "ok" : "poor";
 }
 
-export const buy = (garden: Garden, item: ShopItem): Garden => ({
-  planted: [...garden.planted, item],
+// Compra y planta en la zona elegida, que pasa a ser la última visitada
+export const buy = (garden: Garden, zone: Zone, item: ShopItem): Garden => ({
+  beds: { ...garden.beds, [zone]: [...garden.beds[zone], item] },
   spent: garden.spent + priceOf(item),
+  zone,
 });
+
+// Apunta la zona que se está visitando
+export const visit = (garden: Garden, zone: Zone): Garden => ({ ...garden, zone });
+
+// La dirección de cada zona: el prado es /garden; las demás, /garden/<zona>
+export const zonePath = (locale: string, zone: Zone) =>
+  zone === "meadow" ? `/${locale}/garden` : `/${locale}/garden/${zone}`;
 
 // ---------- Dónde va cada planta ----------
 // El jardín es el suelo del paisaje de la app (el mismo que hay detrás de Hoy,
@@ -116,11 +151,19 @@ function seeded(seed: number) {
   };
 }
 
-const round = (n: number) => Math.round(n * 10) / 10;
-const cache = new Map<GardenVariant, Layout>();
+// La plaza de baldosas del patio, con la fuente en medio. Es una elipse en las
+// coordenadas del paisaje; las flores se plantan alrededor, en el césped.
+export const PLAZA = {
+  wide: { cx: 720, cy: 600, rx: 330, ry: 135 },
+  tall: { cx: 195, cy: 548, rx: 166, ry: 92 },
+} as const;
 
-export function gardenLayout(variant: GardenVariant): Layout {
-  const cached = cache.get(variant);
+const round = (n: number) => Math.round(n * 10) / 10;
+const cache = new Map<string, Layout>();
+
+export function gardenLayout(variant: GardenVariant, zone: Zone = "meadow"): Layout {
+  const cacheKey = `${variant}-${zone}`;
+  const cached = cache.get(cacheKey);
   if (cached) return cached;
 
   const { w, horizon } = SCENE_SIZES[variant];
@@ -135,11 +178,21 @@ export function gardenLayout(variant: GardenVariant): Layout {
       ? 0.36 + ((y - top) / (bottom - top)) * 0.62
       : 0.38 + ((y - top) / (bottom - top)) * 0.9) * (mobile ? 1.05 : 1.4);
 
-  // Zona del puesto, con un margen
+  // Zona del puesto (solo en el prado), con un margen
   const inStall = (x: number, y: number) =>
-    x > stall.x - 190 * stall.scale - 14 && y > stall.y - 335 * stall.scale && y < stall.y + 20;
+    zone === "meadow" &&
+    x > stall.x - 190 * stall.scale - 14 &&
+    y > stall.y - 335 * stall.scale &&
+    y < stall.y + 20;
+  // La plaza del patio, con un margen para que las flores no pisen las baldosas
+  const plaza = PLAZA[variant];
+  const inPlaza = (x: number, y: number) =>
+    zone === "courtyard" &&
+    ((x - plaza.cx) / (plaza.rx + 16)) ** 2 + ((y - plaza.cy) / (plaza.ry + 14)) ** 2 < 1;
+  const blocked = (x: number, y: number) => inStall(x, y) || inPlaza(x, y);
 
-  const rand = seeded(2026);
+  // Cada zona tiene su propio reparto
+  const rand = seeded(zone === "meadow" ? 2026 : 1447);
   type Taken = { x: number; y: number; scale: number };
   const taken: Taken[] = [];
 
@@ -165,7 +218,7 @@ export function gardenLayout(variant: GardenVariant): Layout {
     for (let tries = 0; tries < 6000 && found.length < wanted; tries++) {
       const x = 14 + rand() * (w - 28);
       const y = top + rand() * (bottom - top);
-      if (inStall(x, y)) continue;
+      if (blocked(x, y)) continue;
       const scale = grow(y);
       const clear = taken.every((other) => {
         const near = (scale + other.scale) * (mobile ? 17 : 19) * spacing;
@@ -182,8 +235,9 @@ export function gardenLayout(variant: GardenVariant): Layout {
   }
 
   // Cerca del centro primero, con algo de desorden
-  const heartX = w * 0.42;
-  const heartY = top + (bottom - top) * 0.5;
+  // (en el patio, las primeras flores bordean la plaza por delante)
+  const heartX = zone === "courtyard" ? plaza.cx : w * 0.42;
+  const heartY = zone === "courtyard" ? plaza.cy + plaza.ry + 20 : top + (bottom - top) * 0.5;
   const flowers = found
     .map((spot) => ({
       spot,
@@ -193,16 +247,16 @@ export function gardenLayout(variant: GardenVariant): Layout {
     .map(({ spot }) => spot);
 
   const layout = { flowers, trees };
-  cache.set(variant, layout);
+  cache.set(cacheKey, layout);
   return layout;
 }
 
 // Cada cosa plantada con el sitio que le toca
-export function placements(garden: Garden, layout: Layout) {
+export function placements(garden: Garden, zone: Zone, layout: Layout) {
   let flower = 0;
   let tree = 0;
   const result: (Spot & { item: ShopItem; index: number })[] = [];
-  garden.planted.forEach((item, index) => {
+  garden.beds[zone].forEach((item, index) => {
     const spot = item === "blossomTree" ? layout.trees[tree++] : layout.flowers[flower++];
     if (spot) result.push({ ...spot, item, index });
   });
