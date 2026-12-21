@@ -20,9 +20,7 @@ import {
   type Method,
   type Plan,
 } from "@/lib/plan";
-import { parseProgress, PROGRESS_STORAGE_KEY } from "@/lib/progress";
-import { saveStored, useStored } from "@/lib/useStored";
-import { countAyahs, JUZ_AMMA, JUZ_TABARAK, range, SURAHS } from "@/lib/surahs";
+import { JUZ_AMMA, JUZ_TABARAK, range, SURAHS } from "@/lib/surahs";
 import { Aya } from "@/components/characters/Aya";
 import { AyaFull } from "@/components/characters/AyaFull";
 import { Yasmin } from "@/components/characters/Yasmin";
@@ -194,8 +192,6 @@ export function Onboarding({ t, flowers, locale }: { t: T; flowers: Dictionary["
   const [peek, setPeek] = useState<number | null>(null);
   const router = useRouter();
   const nameInput = useRef<HTMLInputElement>(null);
-  // Si ya hay progreso guardado, no se regalan semillas otra vez
-  const hasProgress = useStored(PROGRESS_STORAGE_KEY) !== null;
 
   // En ordenador el cursor ya está en el nombre. En el móvil no: abriría el teclado
   // de golpe y taparía la pantalla.
@@ -211,7 +207,8 @@ export function Onboarding({ t, flowers, locale }: { t: T; flowers: Dictionary["
     .join(" ");
 
   const known = plan.knownSurahs;
-  const gift = known.length > 0 && !hasProgress;
+  // Si ya sabe alguna sura, Yasmin le dará semillas cuando las recite en la evaluación
+  const gift = known.length > 0;
   // Si se sabe ya todo lo que podría elegir, no hay plan que hacer
   const allKnown = isGoalDone(plan, "quran");
   const canContinue = index === WELCOME ? name.length > 0 : index === PLAN_STEP ? !allKnown : true;
@@ -255,15 +252,13 @@ export function Onboarding({ t, flowers, locale }: { t: T; flowers: Dictionary["
         .replace(".", "")
     : "—";
 
-  // Al cruzar la puerta: guardamos el plan en el navegador, repartimos las semillas
-  // de Yasmin (una por cada aleya que ya sabe) y entramos al jardín
+  // Al cruzar la puerta: guardamos el plan en el navegador y entramos al jardín
   function enterGarden() {
     try {
       localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify({ ...plan, name }));
     } catch {
       // Si el navegador no deja guardar (modo privado), seguimos igual
     }
-    if (gift) saveStored(PROGRESS_STORAGE_KEY, { ...parseProgress(null), seeds: countAyahs(known) });
     router.push(`/${locale}/today`);
   }
 
@@ -557,14 +552,12 @@ export function Onboarding({ t, flowers, locale }: { t: T; flowers: Dictionary["
       <div className="mt-3 min-w-0 flex-1 lg:mt-0">
         <Eyebrow>{t.summary.eyebrow}</Eyebrow>
         <Title small>{t.summary.title}</Title>
-        {/* Lo que dice Yasmin: el regalo de semillas por las suras que ya sabe */}
+        {/* Lo que dice Yasmin: cómo conseguir semillas */}
         <div className="my-3 flex items-start gap-3 rounded-[20px] bg-rose-soft/60 p-3 lg:my-4 lg:p-4">
           <Yasmin size={48} />
           <div>
             <p className="font-display text-base leading-snug lg:text-[clamp(16px,1.3vw,19px)]">
-              {gift
-                ? plural(t.summary.yasmin.seeds, known.length, { seeds: countAyahs(known) })
-                : t.summary.yasmin.none}
+              {gift ? t.summary.yasmin.seeds : t.summary.yasmin.none}
             </p>
             <p className="mt-1 text-xs text-ink-soft">{t.summary.yasmin.role}</p>
           </div>

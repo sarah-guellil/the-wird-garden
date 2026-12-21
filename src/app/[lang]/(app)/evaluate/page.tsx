@@ -21,7 +21,7 @@ export default function EvaluatePage({
 async function Loading() {
   const t = await getDictionary();
   return (
-    <p className="flex flex-1 items-center justify-center py-20 text-ink-soft">
+    <p className="m-auto rounded-full bg-surface/85 px-5 py-2 text-ink-soft backdrop-blur">
       {t.learn.loading}
     </p>
   );
@@ -53,7 +53,7 @@ async function EvaluateContent({
 
   if (!data) {
     return (
-      <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center px-6 py-20 text-center">
+      <div className="m-auto flex max-w-md flex-col items-center rounded-3xl bg-surface/90 p-8 text-center shadow-sm backdrop-blur">
         <h1 className="font-display text-3xl">{t.learn.error.title}</h1>
         <p className="mt-3 text-ink-soft">{t.learn.error.text}</p>
         <Link

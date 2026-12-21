@@ -15,9 +15,11 @@ export type Progress = {
   // Aleyas que creías saber pero en la evaluación salieron como olvidadas o no sabidas.
   // Dejan de contar como sabidas hasta que las vuelvas a memorizar.
   forgotten: Record<string, "forgotten" | "unknown">;
+  // Aleyas que ya sabías y por las que la evaluación ya te dio su semilla (para no darla dos veces)
+  rewarded: Record<string, true>;
 };
 
-const EMPTY: Progress = { memorized: {}, days: [], seeds: 0, forgotten: {} };
+const EMPTY: Progress = { memorized: {}, days: [], seeds: 0, forgotten: {}, rewarded: {} };
 
 export function parseProgress(saved: string | null): Progress {
   if (!saved) return EMPTY;
@@ -229,8 +231,13 @@ export function recordSession(
 
 export const seedsFor = (keys: string[]) => keys.length;
 
-// Apunta una parte de la evaluación: el día cuenta para la racha (aunque no da semillas),
-// y si no te la sabías, sus aleyas dejan de contar como sabidas.
+// Las semillas que te ha dado la evaluación, de una sura o de todas
+export const evaluationSeeds = (progress: Progress, surah?: number) =>
+  Object.keys(progress.rewarded).filter((key) => !surah || parseKey(key)[0] === surah).length;
+
+// Apunta una parte de la evaluación: el día cuenta para la racha. Si te la sabías (fluida
+// o con dudas), ganas una semilla por aleya, una sola vez. Si no, sus aleyas dejan de
+// contar como sabidas y las semillas se ganan al memorizarlas.
 export function recordEvaluation(
   progress: Progress,
   keys: string[],
@@ -243,9 +250,20 @@ export function recordEvaluation(
     if (rating === "forgotten" || rating === "unknown") forgotten[key] = rating;
     else delete forgotten[key];
   });
+  const rewarded = { ...progress.rewarded };
+  let seeds = progress.seeds;
+  if (rating === "fluent" || rating === "unsure") {
+    keys.forEach((key) => {
+      if (key in rewarded || key in progress.memorized) return;
+      rewarded[key] = true;
+      seeds++;
+    });
+  }
   return {
     ...progress,
     forgotten,
+    rewarded,
+    seeds,
     days: progress.days.includes(day) ? progress.days : [...progress.days, day],
   };
 }
