@@ -97,9 +97,9 @@
     "next": "Continue",
     "say": {
       "welcome": "Assalamu alaikum! I'm Aya and I'll help you plant your garden. What's your name?",
-      "surahs": "Mark the surahs you can already recite comfortably. Each one will become a plant in your garden.",
+      "surahs": "Mark the surahs you already know by heart.",
       "plan": "Choose how you'd like to memorize. Thirds of a page make it much more manageable.",
-      "done": "All set, {name}! Look what Yasmin left for you at the door.",
+      "done": "All set, {name}! Yasmin has a message for you.",
       "doneEmpty": "All set, {name}! Your garden starts today."
     },
     "welcome": {
@@ -111,7 +111,7 @@
     "surahs": {
       "eyebrow": "Where you're starting",
       "title": "Which surahs do you already know?",
-      "text": "Yasmin will give you seeds for each one.",
+      "text": "Yasmin will give you seeds when you recite them.",
       "textMore": " It doesn't have to be perfect: we'll review them later.",
       "shortcutAmma": "Juz' Amma · 78–114",
       "shortcutTabarak": "Juz' Tabarak · 67–77",
@@ -191,7 +191,7 @@
       },
       "yasmin": {
         "role": "Yasmin · Garden boutique",
-        "seeds": "“For the surah you already know, here are your first {seeds} seeds. Drop by my boutique whenever you like.”|“For the {n} surahs you already know, here are your first {seeds} seeds. Drop by my boutique whenever you like.”",
+        "seeds": "“When you recite what you already know, I’ll give you your seeds.”",
         "none": "“Every ayah you memorize earns you a seed. Drop by my boutique whenever you like.”"
       },
       "rows": {
@@ -263,7 +263,7 @@
     },
     "board": {
       "title": "How to earn seeds",
-      "text": "1 seed for every ayah you memorize. Every packet you buy plants itself in your garden."
+      "text": "1 seed for every ayah you memorize, or already knew and recite in the check-in. Every packet you buy plants itself in your garden."
     }
   },
   "today": {
@@ -561,6 +561,21 @@
         "then": "to review"
       }
     },
+    "done": {
+      "say": "{surah} sounds beautiful! Yasmin gives you {n} seed.|{surah} sounds beautiful! Yasmin gives you {n} seeds.",
+      "forgotten": "No rush. We'll memorize this one first.",
+      "unknown": "No rush. We'll memorize it when its turn comes.",
+      "seeds": "+{n} seed|+{n} seeds",
+      "why": "One for every ayah you know.",
+      "noSeeds": "No seeds this time",
+      "laterForgotten": "When you memorize it again, you'll earn one for every ayah.",
+      "laterUnknown": "When you memorize it, you'll earn one for every ayah.",
+      "balance": "You have {n} seed|You have {n} seeds",
+      "next": "Continue · {n} left",
+      "finish": "See how it went",
+      "shop": "Go to Yasmin's boutique",
+      "saved": "Your check-in is saved: come back whenever you like."
+    },
     "nothing": "There's nothing to check: you didn't mark any surah as known.",
     "back": "Back to Today",
     "summary": {
@@ -570,6 +585,7 @@
       "forgotten": "{n} forgotten|{n} forgotten",
       "unknown": "{n} you didn't know|{n} you didn't know",
       "text": "Fluent ones go to review; unsure ones will be reviewed more often these weeks; forgotten ones are memorized again before anything new.",
+      "seeds": "You earned {n} seed|You earned {n} seeds",
       "percent": "{n}% of your goal",
       "finish": "You finish on {date}",
       "start": "Start memorizing"

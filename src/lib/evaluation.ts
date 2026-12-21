@@ -96,6 +96,14 @@ export const rate = (
   results: { ...evaluation.results, [id]: { rating, day } },
 });
 
+// Cómo ha salido una sura: la peor nota de sus partes
+export function surahRating(plan: Plan, evaluation: Evaluation, surah: number): Rating | null {
+  const ratings = evaluationParts(plan)
+    .filter((part) => part.surah === surah)
+    .map((part) => evaluation.results[part.id]?.rating);
+  return RATINGS.find((rating) => ratings.includes(rating)) ?? null;
+}
+
 // El resumen final, por suras. Una sura larga se queda con su peor nota
 // (si una página salió con dudas, la sura sale con dudas).
 export function summary(plan: Plan, evaluation: Evaluation) {

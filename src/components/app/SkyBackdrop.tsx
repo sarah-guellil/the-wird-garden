@@ -18,7 +18,7 @@ import { useSkyPeriod } from "@/lib/useSkyPeriod";
 // Se va activando página a página, a medida que se rediseñan: añade aquí el
 // nombre de la carpeta cuando una página ya esté lista para tener fondo.
 // Cuando estén todas, se quita la lista y el fondo va en todas.
-const PAGES_WITH_SKY = ["today", "learn", "progress", "profile", "garden"];
+const PAGES_WITH_SKY = ["today", "learn", "evaluate", "progress", "profile", "garden"];
 
 const VARIANTS: SceneVariant[] = ["wide", "tall"];
 

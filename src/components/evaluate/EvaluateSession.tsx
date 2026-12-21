@@ -8,6 +8,7 @@ import type { Ayah } from "@/lib/quran";
 import { PLAN_STORAGE_KEY, parsePlan } from "@/lib/plan";
 import {
   dayKey,
+  evaluationSeeds,
   parseProgress,
   PROGRESS_STORAGE_KEY,
   recordEvaluation,
@@ -20,16 +21,20 @@ import {
   pendingParts,
   rate,
   RATINGS,
+  surahRating,
   type Rating,
 } from "@/lib/evaluation";
+import { GARDEN_STORAGE_KEY, parseGarden, seedsLeft } from "@/lib/garden";
 import { SURAHS } from "@/lib/surahs";
 import { saveStored, useStored } from "@/lib/useStored";
 import { AyaFull } from "@/components/characters/AyaFull";
 import { AyahMarker } from "@/components/learn/AyahMarker";
+import { SurahDone } from "./SurahDone";
 
 // Pantalla de evaluar una parte (una sura corta o una página de una larga).
 // Es la misma interfaz fija que memorizar: el texto va oculto, se recita de memoria
 // y abajo se dice cómo ha ido. Al elegir la nota se guarda y se pasa a la siguiente parte.
+// Si con ella se acaba una sura, antes Aya te dice cómo ha ido y las semillas que has ganado.
 
 type Props = {
   t: Dictionary["evaluate"];
@@ -80,11 +85,13 @@ export function EvaluateSession({
   const progress = parseProgress(useStored(PROGRESS_STORAGE_KEY));
   const [peek, setPeek] = useState(false);
   const [view, setView] = useState<View>("arabic");
+  const garden = parseGarden(useStored(GARDEN_STORAGE_KEY));
   const [saving, setSaving] = useState(false);
+  const [finished, setFinished] = useState(false); // sura acabada: se enseña cómo ha ido
 
   if (!hydrated) {
     return (
-      <p className="flex flex-1 items-center justify-center py-20 text-ink-soft">
+      <p className="m-auto rounded-full bg-surface/85 px-5 py-2 text-ink-soft backdrop-blur">
         {learn.loading}
       </p>
     );
@@ -95,24 +102,43 @@ export function EvaluateSession({
   const position = Math.max(1, parts.findIndex((p) => p.id === id) + 1);
   const info = SURAHS[surah - 1];
 
-  // Al elegir la nota: se guarda (la evaluación y, si no te la sabías, el progreso)
-  // y se pasa a la siguiente parte pendiente, o al resumen si era la última
+  // Al elegir la nota: se guarda (la evaluación y el progreso, con sus semillas) y se pasa
+  // a la siguiente parte pendiente, o al resumen si era la última. Si era lo último de
+  // una sura, primero se enseña cómo ha ido.
   function choose(rating: Rating) {
     if (!plan || saving) return;
     setSaving(true);
     const today = new Date();
     const next = rate(evaluation, id, rating, dayKey(today));
     saveStored(EVALUATION_STORAGE_KEY, next);
-    saveStored(
-      PROGRESS_STORAGE_KEY,
-      recordEvaluation(
-        progress,
-        ayahs.map((a) => a.key),
-        rating,
-        today,
-      ),
+    const nextProgress = recordEvaluation(
+      progress,
+      ayahs.map((a) => a.key),
+      rating,
+      today,
     );
-    router.push(partUrl(locale, pendingParts(plan, next)[0]));
+    saveStored(PROGRESS_STORAGE_KEY, nextProgress);
+    const pending = pendingParts(plan, next);
+    const surahDone = !pending.some((p) => p.surah === surah);
+    if (surahDone) setFinished(true);
+    else router.push(partUrl(locale, pending[0]));
+  }
+
+  if (finished && plan) {
+    const pending = pendingParts(plan, evaluation);
+    return (
+      <SurahDone
+        t={t}
+        locale={locale}
+        surah={info.name}
+        seeds={evaluationSeeds(progress, surah)}
+        rating={surahRating(plan, evaluation, surah) ?? "unknown"}
+        balance={seedsLeft(progress, garden)}
+        total={parts.length}
+        left={pending.length}
+        nextHref={partUrl(locale, pending[0])}
+      />
+    );
   }
 
   const hide = !peek && view !== "translation";
@@ -131,7 +157,7 @@ export function EvaluateSession({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-4 pb-4 sm:px-6 lg:min-h-0 lg:overflow-y-auto">
       {/* Cabecera: qué parte es y, a la derecha, Aya */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 rounded-3xl bg-surface/85 px-4 py-2 shadow-sm backdrop-blur">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-ink-soft sm:text-sm">
             {page
@@ -154,7 +180,7 @@ export function EvaluateSession({
           </span>
         </div>
       </div>
-      <p className="-mt-1 font-display text-base text-ink-soft sm:hidden">
+      <p className="-mt-1 w-fit rounded-full bg-surface/85 px-4 py-1 font-display text-base text-ink-soft backdrop-blur sm:hidden">
         {peek ? t.bubblePeek : t.bubble}
       </p>
 
@@ -203,7 +229,7 @@ export function EvaluateSession({
       </div>
 
       {/* El mando: una nota de ayuda, los cuatro botones y la vista */}
-      <div className="grid shrink-0 grid-cols-1 items-center gap-3 lg:grid-cols-[1fr_auto_1fr] lg:gap-5">
+      <div className="grid shrink-0 grid-cols-1 items-center gap-3 rounded-3xl bg-surface/85 p-3 shadow-sm backdrop-blur lg:grid-cols-[1fr_auto_1fr] lg:gap-5">
         <p className="order-2 text-center text-xs text-ink-soft lg:order-none lg:text-start">
           {t.hint}
         </p>

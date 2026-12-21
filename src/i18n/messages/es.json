@@ -97,9 +97,9 @@
     "next": "Continuar",
     "say": {
       "welcome": "¡Assalamu alaikum! Soy Aya y voy a acompañarte a plantar tu jardín. ¿Cómo te llamas?",
-      "surahs": "Marca las suras que ya recitas con soltura. Cada una será una planta en tu jardín.",
+      "surahs": "Marca las suras que ya te sabes de memoria.",
       "plan": "Elige cómo quieres memorizar. Con tercios de página se te hará mucho más llevadero.",
-      "done": "¡Ya está todo, {name}! Mira lo que te ha dejado Yasmin en la puerta.",
+      "done": "¡Ya está todo, {name}! Yasmin tiene un mensaje para ti.",
       "doneEmpty": "¡Ya está todo, {name}! Tu jardín empieza hoy."
     },
     "welcome": {
@@ -111,7 +111,7 @@
     "surahs": {
       "eyebrow": "Tu punto de partida",
       "title": "¿Qué suras ya sabes?",
-      "text": "Yasmin te regalará semillas por cada una.",
+      "text": "Yasmin te dará semillas cuando se las recites.",
       "textMore": " No hace falta que sea perfecto: luego las repasamos.",
       "shortcutAmma": "Juz' Amma · 78–114",
       "shortcutTabarak": "Juz' Tabarak · 67–77",
@@ -191,7 +191,7 @@
       },
       "yasmin": {
         "role": "Yasmin · Boutique del jardín",
-        "seeds": "«Por la sura que ya sabes, aquí tienes tus primeras {seeds} semillas. Pásate por mi boutique cuando quieras.»|«Por las {n} suras que ya sabes, aquí tienes tus primeras {seeds} semillas. Pásate por mi boutique cuando quieras.»",
+        "seeds": "«Cuando me recites lo que ya sabes, te daré tus semillas.»",
         "none": "«Cada aleya que memorices te dará una semilla. Pásate por mi boutique cuando quieras.»"
       },
       "rows": {
@@ -263,7 +263,7 @@
     },
     "board": {
       "title": "Cómo ganar semillas",
-      "text": "1 semilla por cada aleya que memorizas. Cada sobre que compras se planta solo en tu jardín."
+      "text": "1 semilla por cada aleya que memorizas, o que ya sabías y recitas en la evaluación. Cada sobre que compras se planta solo en tu jardín."
     }
   },
   "today": {
@@ -561,6 +561,21 @@
         "then": "al repaso"
       }
     },
+    "done": {
+      "say": "¡Qué bien suena {surah}! Yasmin te da {n} semilla.|¡Qué bien suena {surah}! Yasmin te da {n} semillas.",
+      "forgotten": "Sin prisa. Esta la memorizamos primero.",
+      "unknown": "Sin prisa. La memorizaremos cuando toque.",
+      "seeds": "+{n} semilla|+{n} semillas",
+      "why": "Una por cada aleya que te sabes.",
+      "noSeeds": "Sin semillas esta vez",
+      "laterForgotten": "Cuando la vuelvas a memorizar, ganarás una por cada aleya.",
+      "laterUnknown": "Cuando la memorices, ganarás una por cada aleya.",
+      "balance": "Ya tienes {n} semilla|Ya tienes {n} semillas",
+      "next": "Seguir · queda {n}|Seguir · quedan {n}",
+      "finish": "Ver cómo ha ido",
+      "shop": "Ir a la boutique de Yasmin",
+      "saved": "Tu evaluación se guarda: vuelves cuando quieras."
+    },
     "nothing": "No hay nada que evaluar: no marcaste ninguna sura como sabida.",
     "back": "Volver a Hoy",
     "summary": {
@@ -570,6 +585,7 @@
       "forgotten": "{n} olvidada|{n} olvidadas",
       "unknown": "{n} que no sabías|{n} que no sabías",
       "text": "Las fluidas pasan al repaso; las de dudas se repasarán más a menudo estas semanas; las olvidadas se vuelven a memorizar antes que lo nuevo.",
+      "seeds": "Has ganado {n} semilla|Has ganado {n} semillas",
       "percent": "{n}% de tu objetivo",
       "finish": "Terminas el {date}",
       "start": "Empezar a memorizar"
